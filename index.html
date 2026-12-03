@@ -226,6 +226,63 @@ dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .checks b{color:var(--ink);font-weight:600;display:block}
 .checks span{color:var(--muted);display:block;overflow-wrap:anywhere}
 
+/* Proyectos */
+.saved{display:flex;gap:8px;align-items:flex-start;color:var(--good);font-size:14px;margin:6px 0 12px}
+.saved svg{flex:none;margin-top:3px}
+.saved span{color:var(--ink)}
+.savebar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--accent-soft);border-radius:var(--r);padding:10px 14px;margin-bottom:12px;font-size:14px}
+.savebar span{display:inline-flex;gap:6px;align-items:center;color:var(--ink)}
+.savebar svg{color:var(--good)}
+.plist{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.pcard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,280px) 120px;gap:16px;align-items:center;padding:14px 16px;border-top:1px solid var(--line)}
+.pcard:first-child{border-top:0}
+.pc-state{font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pc-num{text-align:right}
+.pc-num b{display:block;font:700 22px var(--f-display)}
+.st{font:600 12px var(--f-body);padding:2px 9px;border-radius:10px;white-space:nowrap;background:var(--sunk);color:var(--muted)}
+.st[data-k="live"]{background:var(--accent-soft);color:var(--accent)}
+.st[data-k="good"]{background:var(--good-soft);color:var(--good)}
+.st[data-k="bad"]{background:var(--bad-soft);color:var(--bad)}
+.ptitle{font-size:24px;max-width:46ch}
+.kpis.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.phead h2{margin:0}
+.phead select{width:auto;max-width:100%}
+.cascade{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0}
+.cstep{display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;position:relative;padding-bottom:16px}
+.cstep:not(:last-child)::before{content:"";position:absolute;left:17px;top:36px;bottom:0;width:2px;background:var(--line)}
+.cnum{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 15px var(--f-display);background:var(--sunk);color:var(--muted);border:2px solid var(--line)}
+.cstep.cur .cnum{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.cstep[data-kind="bad"] .cnum{background:var(--bad-soft);color:var(--bad);border-color:var(--bad-soft);text-decoration:line-through}
+.cstep[data-kind="good"] .cnum{background:var(--good);color:var(--surface);border-color:var(--good)}
+.cbody{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;min-width:0;background:var(--surface)}
+.cstep.cur .cbody{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.cstep[data-kind="bad"] .cbody{opacity:.7}
+.ctop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.xfer{font-size:13px;margin:8px 0 0;padding:6px 10px;border-radius:6px;background:var(--sunk);color:var(--ink)}
+.xfer.next{background:var(--accent-soft)}
+.cctl{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:10px}
+.cctl .field{width:auto}
+.cctl select{width:170px}
+.cctl input[type=date]{width:160px}
+.cmove{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.addrow{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px;margin-left:50px}
+.addrow .field{flex:1;min-width:0}
+#p-letter-t{font:14px/1.55 var(--f-body);min-height:380px}
+.reqs{margin-top:14px}
+.reqgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+@media (max-width: 720px){
+  .pcard{grid-template-columns:minmax(0,1fr) auto}
+  .pc-state{grid-column:1/-1;order:3}
+  .kpis.k3{grid-template-columns:minmax(0,1fr)}
+  .cstep{grid-template-columns:28px minmax(0,1fr);gap:10px}
+  .cnum{width:28px;height:28px;font-size:13px}
+  .cstep:not(:last-child)::before{left:13px;top:28px}
+  .cmove{margin-left:0}
+  .addrow{margin-left:0}
+  .reqgrid{grid-template-columns:minmax(0,1fr)}
+}
+
 /* Datos */
 .steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:8px;font-size:14px;z-index:50;max-width:calc(100% - 32px)}
@@ -266,6 +323,7 @@ dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
     <nav class="tabs" aria-label="Secciones">
       <a class="tab" href="#buscar" data-v="buscar">Buscar</a>
       <a class="tab" href="#match" data-v="match">Journal Match</a>
+      <a class="tab" href="#proyectos" data-v="proyectos">Proyectos <span class="count" id="prjCount" data-n="0">0</span></a>
       <a class="tab" href="#comparar" data-v="comparar">Comparar <span class="count" id="cmpCount" data-n="0">0</span></a>
       <a class="tab" href="#datos" data-v="datos">Mis datos JCR</a>
     </nav>
@@ -336,6 +394,10 @@ dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
     </div>
   </section>
 
+  <!-- PROYECTOS -->
+  <section id="v-proyectos" hidden></section>
+  <section id="v-proyecto" hidden></section>
+
   <!-- COMPARAR -->
   <section id="v-comparar" hidden></section>
 
@@ -352,6 +414,12 @@ dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
         <h2>Cargar exportaciones</h2>
         <label class="drop" id="jdrop" for="jfile">Arrastra aquí los CSV de JCR o <u>elígelos</u> (puedes seleccionar varios a la vez)<input type="file" id="jfile" accept=".csv,text/csv" multiple></label>
         <div id="jstat" style="margin-top:14px"></div>
+      </div>
+      <div class="panel">
+        <h2>Copia de seguridad</h2>
+        <p style="margin:0 0 10px">Guarda en un fichero tus datos JCR, tus proyectos y las normas que hayas apuntado. Sirve para llevarlo todo a otro ordenador o al móvil con un solo paso, o para recuperarlo si borras el historial del navegador.</p>
+        <div class="links"><button class="btn primary small" type="button" id="bkExport">Descargar copia</button><label class="btn small" for="bkFile">Restaurar copia<input type="file" id="bkFile" accept=".json,application/json" hidden></label></div>
+        <p class="note">La copia contiene datos de Clarivate: guárdala para ti y no la compartas en público.</p>
       </div>
       <div class="panel">
         <h2>Cómo exportar desde JCR</h2>
@@ -382,9 +450,39 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
+const idb = (() => {
+  let dbp = null;
+  const open = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open('brujula', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+  const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction('kv', mode); const req = fn(t.objectStore('kv')); t.oncomplete = () => res(req ? req.result : undefined); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }); };
+  return {
+    get: k => tx('readonly', st => st.get(k)).catch(() => undefined),
+    set: (k, v) => tx('readwrite', st => st.put(v, k)).then(() => true).catch(() => false),
+    del: k => tx('readwrite', st => st.delete(k)).catch(() => {})
+  };
+})();
+async function persistStorage() {
+  try { if (navigator.storage && navigator.storage.persist) S.persisted = (await navigator.storage.persisted()) || (await navigator.storage.persist()); } catch (e) {}
+}
+async function saveJCR() {
+  const a = S.jcr ? await idb.set('jcr', S.jcr) : (await idb.del('jcr'), true);
+  const b = S.jcr ? store.set('jcr-v1', S.jcr) : (store.del('jcr-v1'), true);
+  if (S.jcr) persistStorage();
+  return a || b;
+}
+async function saveProjects() {
+  const a = await idb.set('projects', S.projects);
+  const b = store.set('projects-v1', S.projects);
+  updPrjCount();
+  if (!a && !b) toast('No se han podido guardar los proyectos en este navegador. Descarga una copia de seguridad en Mis datos JCR.');
+  return a || b;
+}
+function downloadBlob(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+}
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 3200); }
 
-const S = { pub: [], jcr: store.get('jcr-v1', null), list: [], byHash: {}, bySrc: {}, cmp: store.get('cmp-v1', []), match: store.get('match-v1', null), shown: 60 };
+const S = { pub: [], jcr: store.get('jcr-v1', null), list: [], byHash: {}, bySrc: {}, cmp: store.get('cmp-v1', []), match: store.get('match-v1', null), shown: 60, projects: store.get('projects-v1', []), reqs: store.get('reqs-v1', {}), activeProject: null };
 
 /* ---------- JCR: lectura de los CSV ---------- */
 function parseCSV(text) {
@@ -443,7 +541,7 @@ function importJCR(texts) {
   }
   J.updated = new Date().toISOString();
   S.jcr = J;
-  if (!store.set('jcr-v1', J)) toast('No se han podido guardar los datos en este navegador; se usarán solo mientras la página esté abierta.');
+  saveJCR().then(ok => { if (!ok) toast('No se han podido guardar los datos en este navegador; se usarán solo mientras la página esté abierta.'); renderDatos(); });
   build();
   return { added, bad };
 }
@@ -766,6 +864,8 @@ async function runMatch() {
     for (const r of rows) { const x = S.list.find(y => y.key === r.key); r.ch = chanceFor(x, r, r.norms, S.doc, title); }
     S.match = { when: new Date().toISOString(), title, topic: topicName, topics: tops.map(t => ({ name: t.name, n: t.n })), nhits: hits.length, rows };
     store.set('match-v1', S.match);
+    const ap = S.activeProject && S.projects.find(q => q.id === S.activeProject);
+    if (ap) { projectFromMatch(ap); await saveProjects(); toast('Proyecto «' + ap.title.slice(0, 40) + '» actualizado.'); }
     S.mfilter = 'all';
     renderMatch();
   } catch (e) {
@@ -776,12 +876,15 @@ function renderMatch() {
   const m = S.match, out = $('#mout');
   if (!m) { out.innerHTML = `<div class="panel empty">Aquí verás las revistas ordenadas por encaje con tu manuscrito, con el semáforo y el porqué de cada una.</div>`; return; }
   const f = S.mfilter || 'all';
-  for (const r of m.rows) { const x = S.list.find(y => y.key === r.key); if (x) r.ch = chanceFor(x, r, r.norms, S.doc, m.title); }
+  const mdoc = matchDoc();
+  for (const r of m.rows) { const x = S.list.find(y => y.key === r.key); if (x) r.ch = chanceFor(x, r, r.norms, mdoc, m.title); }
+  const ap = S.activeProject && S.projects.find(q => q.id === S.activeProject);
   const rows = m.rows.filter(r => { const x = S.list.find(y => y.key === r.key); if (!x) return false; if (f === 'q12') return x.j && (x.j.bestQ === 'Q1' || x.j.bestQ === 'Q2'); if (f === 'alta') return r.level === 'alta'; return true; });
   if (S.msort === 'p') rows.sort((a, b) => ((b.ch && b.ch.p) || 0) - ((a.ch && a.ch.p) || 0));
   const seg = (v, l) => `<button type="button" data-mf="${v}" aria-pressed="${f === v}">${l}</button>`;
   const sseg = (v, l) => `<button type="button" data-ms="${v}" aria-pressed="${(S.msort || 'fit') === v}">${l}</button>`;
-  out.innerHTML = `<div class="topicline"><span class="lbl">Tu tema según OpenAlex</span>${m.topics.map(t => `<span class="tag">${esc(t.name)}</span>`).join('')}</div>
+  out.innerHTML = `<div class="savebar">${ap ? `<span>${ICON.alta} Guardado en el proyecto <a href="#proyecto-${ap.id}">${esc(ap.title.slice(0, 70))}</a></span><a class="btn small" href="#proyecto-${ap.id}">Abrir el proyecto</a>` : `<span>Guarda esta búsqueda para planificar el envío, seguir su estado y preparar la carta.</span><button class="btn primary small" type="button" id="saveProject">Guardar como proyecto</button>`}</div>
+  <div class="topicline"><span class="lbl">Tu tema según OpenAlex</span>${m.topics.map(t => `<span class="tag">${esc(t.name)}</span>`).join('')}</div>
   <p class="disclaimer"><strong>Las probabilidades son estimaciones propias, no datos de las revistas.</strong> Ninguna editorial grande publica hoy su tasa de aceptación. La tasa de cada revista se estima por su exigencia (percentil de JIF en su categoría), su volumen y su modelo editorial. La de tu manuscrito la ajusta según el encaje temático, lo preparado que está, sus normas habituales, tus citas y el riesgo de solapamiento. Abre «Cómo se calcula» en cada revista para ver cada paso. Si conoces la tasa real de una revista, escríbela en su ficha y se usará esa. Búsqueda del ${new Date(m.when).toLocaleDateString('es-ES')} sobre ${m.nhits} artículos parecidos.</p>
   <div class="resbar"><span>${rows.length} revistas</span><div style="display:flex;gap:12px;flex-wrap:wrap"><div class="msegs">${sseg('fit', 'Por encaje')}${sseg('p', 'Por probabilidad')}</div><div class="msegs">${seg('all', 'Todas')}${seg('q12', 'Solo Q1–Q2')}${seg('alta', 'Solo encaje alto')}</div></div></div>
   <div class="mres">${rows.map((r, i) => { const x = S.list.find(y => y.key === r.key), on = S.cmp.includes(x.key), ch = r.ch; return `<article class="mcard">
@@ -804,6 +907,8 @@ async function readDocx(file) {
   const paras = [...xml.matchAll(/<w:p[ >][\s\S]*?<\/w:p>/g)].map(m => [...m[0].matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map(t => t[1]).join(''))
     .map(t => t.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").trim()).filter(Boolean);
   S.doc = analyzeDoc(xml, file.name);
+  S.doc.title = paras[0] || '';
+  S.activeProject = null;
   store.set('doc-v1', S.doc);
   const title = paras[0] || '';
   let abs = '', kw = '';
@@ -861,7 +966,12 @@ function analyzeDoc(xml, fname) {
   const design = /randomi[sz]ed/i.test(abs) ? 'Ensayo aleatorizado' : /systematic review|meta-analy/i.test(abs) ? 'Revisión sistemática' : /cohort|longitudinal|prospective/i.test(abs) ? 'Cohorte' : /cross-sectional|transversal/i.test(abs) ? 'Transversal' : /protocol/i.test(abs) ? 'Protocolo' : 'Observacional / analítico';
   return { fname, when: new Date().toISOString(), absWords: words(abs), structured, kws, mainWords: mainText.reduce((a, p) => a + words(p), 0),
     nTables, nFigs, nRefs: refs.length, recentPct: years.length ? recent / years.length : null, medYear: years.length ? years.slice().sort((a, b) => a - b)[Math.floor(years.length / 2)] : null,
-    glued, placeholders, surnames, selfCites, sections, ethics, guideline, design, refs: refs.map(r => r.slice(0, 260)) };
+    glued, placeholders, surnames, selfCites, sections, ethics, guideline, design, authorLine, style: refStyle(refs), refs: refs.map(r => r.slice(0, 260)) };
+}
+function refStyle(refs) {
+  if (!refs.length) return '';
+  const num = refs.filter(r => /^\[?\d{1,3}[\].)]\s/.test(r)).length, apa = refs.filter(r => /\(\d{4}[a-z]?\)\./.test(r)).length;
+  return num > refs.length / 2 ? 'Vancouver' : apa > refs.length / 2 ? 'APA' : 'Autor-año';
 }
 function docChecks(d) {
   const C = [];
@@ -991,6 +1101,7 @@ function renderDatos() {
   if (!J) { el.innerHTML = '<p class="note">Aún no hay datos cargados.</p>'; return; }
   const n = Object.keys(J.journals).length;
   el.innerHTML = `<p><strong>${nf0.format(n)} revistas</strong> cargadas el ${new Date(J.updated).toLocaleDateString('es-ES')}.</p>
+  <p class="saved">${ICON.alta}<span>${S.persisted ? 'Guardadas de forma permanente en este navegador. No tendrás que volver a cargarlas.' : 'Guardadas en este navegador. Se conservan al cerrar y volver a abrir la página.'} En otro ordenador o en el móvil, usa la copia de seguridad.</span></p>
   <table class="cats-t"><tbody>${J.files.map(f => `<tr><td>${esc(cap(f.cat || f.name))}</td><td class="mono">${f.rows} · JCR ${esc(f.year)}</td></tr>`).join('')}</tbody></table>
   <div style="margin-top:12px"><button class="btn small" type="button" id="jdel">Borrar mis datos JCR de este navegador</button></div>
   <div id="jconfirm" hidden style="margin-top:10px" class="banner"><p>¿Seguro? Tendrás que volver a cargar los CSV.</p><span style="display:flex;gap:8px"><button class="btn small" type="button" id="jno">Cancelar</button><button class="btn small primary" type="button" id="jyes">Sí, borrar</button></span></div>`;
@@ -1003,18 +1114,299 @@ async function handleJcrFiles(files) {
   toast(r.bad ? `${r.added} filas leídas. ${r.bad} fichero(s) no parecen exportaciones de JCR.` : `Listo: ${r.added} filas leídas de ${texts.length} fichero(s).`);
 }
 
+/* ---------- Proyectos: biblioteca, cascada, carta y formato ---------- */
+const STATES = ['Sin enviar', 'Enviado', 'En revisión', 'Revisión mayor', 'Revisión menor', 'Rechazado', 'Aceptado', 'Publicado'];
+const STATE_KIND = { 'Sin enviar': 'idle', 'Enviado': 'live', 'En revisión': 'live', 'Revisión mayor': 'live', 'Revisión menor': 'live', 'Rechazado': 'bad', 'Aceptado': 'good', 'Publicado': 'good' };
+const GROUPS = [[/TAYLOR|ROUTLEDGE/i, 'Taylor & Francis'], [/ELSEVIER|CELL PRESS/i, 'Elsevier'], [/SPRINGER|BMC|BIOMED CENTRAL|NATURE/i, 'Springer Nature'], [/WILEY/i, 'Wiley'], [/SAGE/i, 'SAGE'], [/WOLTERS|LIPPINCOTT|LWW/i, 'Wolters Kluwer'], [/FRONTIERS/i, 'Frontiers'], [/MDPI/i, 'MDPI'], [/BMJ/i, 'BMJ'], [/OXFORD/i, 'Oxford']];
+const pubGroup = x => { const t = (x.publisher || '') + ' ' + ((x.oa && x.oa.host) || ''); const g = GROUPS.find(([re]) => re.test(t)); return g ? g[1] : null; };
+const matchDoc = () => S.doc;
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const xOf = key => S.list.find(y => y.key === key);
+function updPrjCount() { const c = $('#prjCount'); if (c) { c.textContent = S.projects.length; c.dataset.n = S.projects.length; } }
+
+function projectFromMatch(p) {
+  p.match = structuredClone(S.match);
+  if (S.doc) p.doc = structuredClone(S.doc);
+  p.title = S.match.title || p.title;
+  p.abs = $('#mabs').value.trim(); p.kw = $('#mkw').value.trim();
+  p.updated = new Date().toISOString();
+  const keys = new Set(p.match.rows.map(r => r.key));
+  p.plan = (p.plan || []).filter(k => keys.has(k));
+  if (!p.plan.length) p.plan = autoPlan(p);
+}
+async function saveMatchAsProject() {
+  if (!S.match) return;
+  const p = { id: uid(), created: new Date().toISOString(), plan: [], status: {}, log: [], notes: '', letter: {} };
+  projectFromMatch(p);
+  S.projects.unshift(p); S.activeProject = p.id;
+  await saveProjects();
+  location.hash = '#proyecto-' + p.id;
+  toast('Proyecto guardado con un plan de envío de ' + p.plan.length + ' revistas.');
+}
+function rowsWithChance(p) {
+  return p.match.rows.map(r => { const x = xOf(r.key); if (!x) return null; const ch = chanceFor(x, r, r.norms, p.doc, p.match.title); return { r, x, ch, p: ch ? ch.p / 100 : 0 }; }).filter(Boolean);
+}
+function autoPlan(p) {
+  const all = rowsWithChance(p).filter(o => o.ch && o.r.level !== 'baja');
+  if (!all.length) return rowsWithChance(p).slice(0, 3).map(o => o.r.key);
+  const jif = o => (o.x.j && o.x.j.jif) || 0;
+  const q12 = all.filter(o => o.x.j && /Q[12]/.test(o.x.j.bestQ));
+  const pool = (q12.length >= 2 ? q12 : all);
+  const first = pool.filter(o => o.p >= 0.12).sort((a, b) => jif(b) - jif(a))[0] || pool.sort((a, b) => b.p - a.p)[0];
+  const plan = [first];
+  while (plan.length < 4) {
+    const last = plan[plan.length - 1];
+    const cand = all.filter(o => !plan.includes(o) && o.p > last.p + 0.04 && jif(o) <= jif(last) * 1.05);
+    const sc = o => o.p * Math.pow(jif(o) / (jif(last) || 1) || 0.5, 0.4) * (pubGroup(o.x) && pubGroup(o.x) === pubGroup(last.x) ? 1.08 : 1);
+    const next = cand.sort((a, b) => sc(b) - sc(a))[0];
+    if (!next) break;
+    plan.push(next);
+  }
+  if (plan.length < 3) {
+    const safe = all.filter(o => !plan.includes(o)).sort((a, b) => b.p - a.p)[0];
+    if (safe && safe.p > plan[plan.length - 1].p) plan.push(safe);
+  }
+  return plan.map(o => o.r.key);
+}
+const roundWeeks = x => x.dj && x.dj.weeks ? Math.max(4, Math.round(x.dj.weeks * 0.6)) : 10;
+function planStats(p) {
+  const R = Object.fromEntries(rowsWithChance(p).map(o => [o.r.key, o]));
+  let reach = 1, weeks = 0, cost = 0, steps = [];
+  for (const k of p.plan) {
+    const o = R[k]; if (!o) continue;
+    const st = (p.status[k] || {}).state || 'Sin enviar';
+    const pr = st === 'Rechazado' ? 0 : (st === 'Aceptado' || st === 'Publicado') ? 1 : o.p;
+    steps.push({ k, o, st, reach, pr });
+    weeks += reach * (st === 'Rechazado' ? 0 : roundWeeks(o.x));
+    cost += reach * pr * (o.x.apc.usd || 0);
+    reach *= (1 - pr);
+  }
+  return { steps, total: 1 - reach, weeks, cost };
+}
+function currentStep(p) { return p.plan.find(k => (p.status[k] || {}).state !== 'Rechazado') || null; }
+
+function renderProjects() {
+  const el = $('#v-proyectos');
+  const head = `<div class="view-head"><div><h1>Mis proyectos</h1><p>Cada manuscrito con su plan de envío, el estado en cada revista, la carta de presentación y lo que hay que adaptar. Se guarda en este navegador.</p></div><a class="btn primary" href="#match">Nuevo proyecto desde Journal Match</a></div>`;
+  if (!S.projects.length) { el.innerHTML = head + `<div class="panel empty">Aún no tienes proyectos. Ve a <a href="#match">Journal Match</a>, analiza un manuscrito y pulsa <strong>Guardar como proyecto</strong>.</div>`; return; }
+  el.innerHTML = head + `<div class="plist">${S.projects.map(p => {
+    const s = planStats(p), cur = currentStep(p), cx = cur && xOf(cur), cs = cur ? ((p.status[cur] || {}).state || 'Sin enviar') : null;
+    const done = p.plan.find(k => /Aceptado|Publicado/.test((p.status[k] || {}).state || ''));
+    return `<article class="pcard">
+      <div class="pc-main"><a class="r-name" href="#proyecto-${p.id}">${esc(p.title)}</a>
+        <div class="r-meta">Creado el ${new Date(p.created).toLocaleDateString('es-ES')} · ${p.plan.length} revistas en el plan${p.doc ? ' · preparación ' + Math.round(docChecks(p.doc).score * 100) + '%' : ''}</div></div>
+      <div class="pc-state">${done ? `<span class="st" data-k="good">${esc((p.status[done] || {}).state)}</span> en ${esc(xOf(done) ? xOf(done).name : '')}` : cx ? `<span class="st" data-k="${STATE_KIND[cs]}">${esc(cs)}</span> ${esc(cx.name)}` : '<span class="st" data-k="bad">Plan agotado</span>'}</div>
+      <div class="pc-num"><span class="lbl">Prob. acumulada</span><b>${pct(s.total * 100)}</b></div>
+    </article>`; }).join('')}</div>`;
+}
+
+function renderProject(p) {
+  const el = $('#v-proyecto');
+  if (!p) { el.innerHTML = '<a class="back" href="#proyectos">← Mis proyectos</a><div class="panel empty">Este proyecto ya no existe en este navegador.</div>'; return; }
+  const s = planStats(p), cur = currentStep(p);
+  const rows = rowsWithChance(p);
+  const inPlan = new Set(p.plan);
+  const letterKey = p.letterKey && xOf(p.letterKey) ? p.letterKey : (cur || p.plan[0]);
+  const lx = letterKey && xOf(letterKey);
+  const lrow = rows.find(o => o.r.key === letterKey);
+  const d = p.doc;
+  el.innerHTML = `<a class="back" href="#proyectos">← Mis proyectos</a>
+  <div class="f-head"><div style="min-width:0"><h1 class="ptitle">${esc(p.title)}</h1>
+    <div class="r-meta">${d ? `${nf0.format(d.mainWords)} palabras · ${d.nRefs} referencias · ${d.nTables} tablas · ${d.nFigs} figuras · ${esc(d.design)} · preparación ${Math.round(docChecks(d).score * 100)}%` : 'Sin análisis del documento: sube el .docx en Journal Match para afinar las probabilidades.'}</div></div>
+    <div class="links"><button class="btn small" type="button" data-p-rematch="${p.id}">Volver a buscar revistas</button><button class="btn small" type="button" data-p-askdel="${p.id}">Eliminar</button></div></div>
+  <div class="banner" id="pdel" hidden><p>¿Eliminar este proyecto y todo su seguimiento? No se puede deshacer.</p><span class="links"><button class="btn small" type="button" data-p-nodel>Cancelar</button><button class="btn small primary" type="button" data-p-del="${p.id}">Sí, eliminar</button></span></div>
+
+  <div class="kpis k3">
+    <div class="kpi"><span class="lbl">Probabilidad de publicar con este plan</span><b>${pct(s.total * 100)}</b><small>Al menos una aceptación entre las ${p.plan.length} revistas</small></div>
+    <div class="kpi"><span class="lbl">Tiempo esperado</span><b>${nf1.format(s.weeks / 4.35)} meses</b><small>Suma de rondas, ponderada por la probabilidad de llegar a cada una</small></div>
+    <div class="kpi"><span class="lbl">Coste esperado</span><b>${s.cost ? nf0.format(s.cost) + ' USD' : '0 USD'}</b><small>APC ponderado; las híbridas cuentan 0 si publicas sin open access</small></div>
+  </div>
+
+  <div class="panel">
+    <div class="phead"><h2>Plan de envío en cascada</h2><button class="btn small" type="button" data-p-auto="${p.id}">Rehacer plan automático</button></div>
+    <p class="note" style="margin-top:0">Empieza por la revista más ambiciosa con opciones reales y baja hacia las más seguras. Marca el estado de cada envío; si una rechaza, el plan pasa a la siguiente.</p>
+    <ol class="cascade">${s.steps.map((st, i) => { const x = st.o.x, prev = s.steps[i - 1], same = prev && pubGroup(prev.o.x) && pubGroup(prev.o.x) === pubGroup(x), stat = p.status[st.k] || {}; return `<li class="cstep${st.k === cur ? ' cur' : ''}" data-kind="${STATE_KIND[st.st]}">
+      <span class="cnum">${String.fromCharCode(65 + i)}</span>
+      <div class="cbody">
+        <div class="ctop"><div style="min-width:0"><a class="r-name" href="#${x.hash}">${esc(x.name)}</a><div class="mfacts" style="margin-top:2px">${x.j ? qchip(x.j.bestQ) : ''}<span>JIF <b>${fmtJif(x)}</b></span><span>APC <b>${esc(x.apc.label)}</b></span><span>Ronda ≈ <b>${roundWeeks(x)} sem.</b></span></div></div>
+          <div class="pbox"><span class="lbl">Prob. de entrar</span><b>${st.o.ch ? pct(st.o.ch.p) : '—'}</b><small>llegas aquí el ${pct(st.reach * 100)} de las veces</small></div></div>
+        ${same ? `<p class="xfer">Misma editorial que la anterior (${esc(pubGroup(x))}): pregunta si ofrecen <strong>transferencia del manuscrito</strong>, que suele conservar las revisiones y ahorra tiempo.</p>` : ''}
+        ${st.k === cur && i > 0 && (p.status[s.steps[i - 1].k] || {}).state === 'Rechazado' && st.st === 'Sin enviar' ? `<p class="xfer next">Siguiente paso: adapta el formato y la carta a esta revista y envíala.</p>` : ''}
+        <div class="cctl">
+          <label class="field"><span>Estado</span><select data-p-state="${esc(st.k)}">${STATES.map(v => `<option${v === st.st ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
+          <label class="field"><span>Fecha</span><input type="date" data-p-date="${esc(st.k)}" value="${esc(stat.date || '')}"></label>
+          <span class="cmove"><button class="btn small" type="button" data-p-up="${esc(st.k)}" ${i === 0 ? 'disabled' : ''} aria-label="Subir">↑</button><button class="btn small" type="button" data-p-down="${esc(st.k)}" ${i === s.steps.length - 1 ? 'disabled' : ''} aria-label="Bajar">↓</button><button class="btn small" type="button" data-p-rm="${esc(st.k)}" aria-label="Quitar del plan">Quitar</button><button class="btn small" type="button" data-p-letter="${esc(st.k)}">Carta y formato</button></span>
+        </div>
+      </div></li>`; }).join('')}</ol>
+    <div class="addrow"><label class="field"><span>Añadir otra revista de tu búsqueda</span><select id="p-add">${rows.filter(o => !inPlan.has(o.r.key)).map(o => `<option value="${esc(o.r.key)}">${esc(o.x.name)} · ${o.x.j ? o.x.j.bestQ : '—'} · ${o.ch ? pct(o.ch.p) : '—'}</option>`).join('')}</select></label><button class="btn small" type="button" data-p-add="${p.id}">Añadir al final</button></div>
+    ${p.log && p.log.length ? `<details class="sim" style="margin-top:12px"><summary>Historial (${p.log.length})</summary><ul>${p.log.slice().reverse().map(l => `<li>${new Date(l.t).toLocaleDateString('es-ES')} · ${esc(l.j)}: ${esc(l.s)}</li>`).join('')}</ul></details>` : ''}
+  </div>
+
+  ${lx ? `<div class="grid2" id="p-letter" style="margin-top:18px">
+    <div class="panel">
+      <div class="phead"><h2>Carta de presentación</h2><select data-p-lsel aria-label="Revista de la carta">${p.plan.map(k => xOf(k)).filter(Boolean).map(x => `<option value="${esc(x.key)}"${x.key === letterKey ? ' selected' : ''}>${esc(x.name.slice(0, 48))}</option>`).join('')}</select></div>
+      <textarea id="p-letter-t" data-p-ltext="${esc(letterKey)}" rows="22" spellcheck="true">${esc((p.letter || {})[letterKey] || coverLetter(p, lx, lrow))}</textarea>
+      <div class="links" style="margin-top:10px"><button class="btn primary small" type="button" data-p-copy>Copiar carta</button><button class="btn small" type="button" data-p-regen="${esc(letterKey)}">Regenerar</button></div>
+      <p class="note">En inglés, que es el idioma de envío. Rellena lo que está entre corchetes antes de enviarla. Tus cambios se guardan solos.</p>
+    </div>
+    <div class="panel">${formatPanel(p, lx, lrow)}</div>
+  </div>` : ''}
+
+  <div class="panel" style="margin-top:18px"><h2>Notas</h2><textarea id="p-notes" data-p-notes="${p.id}" rows="4" placeholder="Comentarios de revisores, coautores, ideas para la siguiente versión…">${esc(p.notes || '')}</textarea></div>`;
+}
+
+function absParts(abs) {
+  const grab = re => { const m = abs.match(re); return m ? m[1].trim() : ''; };
+  let obj = grab(/(?:objectives?|purpose|aims?|background)\s*:\s*(.+?)(?=\s(?:methods?|design|materials)\s*:|$)/i);
+  let res = grab(/results?\s*:\s*(.+?)(?=\s(?:conclusions?|discussion)\s*:|$)/i);
+  let con = grab(/conclusions?\s*:\s*(.+)$/i);
+  const sents = abs.split(/(?<=[.!?])\s+(?=[A-Z])/);
+  if (!obj) obj = sents[0] || '';
+  if (!con) con = sents[sents.length - 1] || '';
+  if (!res) res = sents.slice(1, 3).join(' ');
+  res = res.split(/(?<=[.!?])\s+(?=[A-Z])/).slice(0, 2).join(' ');
+  obj = obj.split(/(?<=[.!?])\s+(?=[A-Z])/)[0];
+  return { obj, res, con };
+}
+function coverLetter(p, x, o) {
+  const d = p.doc || {}, a = absParts(p.abs || '');
+  const aim = /^to\s/i.test(a.obj) ? 'The aim of this study was ' + a.obj.charAt(0).toLowerCase() + a.obj.slice(1) : a.obj;
+  const sims = (o && o.r.sims) || [];
+  const design = { 'Ensayo aleatorizado': 'randomized controlled trial', 'Revisión sistemática': 'systematic review', 'Cohorte': 'cohort study', 'Transversal': 'cross-sectional study', 'Protocolo': 'study protocol', 'Observacional / analítico': 'original research article' }[d.design] || 'original research article';
+  const first = (d.surnames && d.surnames[0]) || '[Corresponding author]';
+  const lines = [
+    `Dear Editor-in-Chief,`, ``,
+    `Please find enclosed our manuscript entitled "${p.title}", which we submit for consideration as an ${design.startsWith('original') ? 'original research article' : design} in ${x.name}.`, ``,
+    aim ? `${aim.replace(/\.?$/, '.')} ${a.res}`.trim() : '[Summarise the aim and the main findings in two sentences.]', ``,
+    a.con ? `${a.con.replace(/\.?$/, '.')}` : '', a.con ? `` : '',
+    sims.length
+      ? `We believe this work fits the scope of ${x.name}, which has recently published closely related studies such as "${sims[0].t}" (${sims[0].y})${sims[1] ? ` and "${sims[1].t}" (${sims[1].y})` : ''}. Our manuscript extends this line of research by [one sentence on what is new compared with these studies].`
+      : `We believe this work fits the scope of ${x.name} because [one sentence linking the study to the journal's aims and readership].`, ``,
+    `This manuscript has not been published and is not under consideration for publication elsewhere. All authors have read and approved the final version and agree with its submission to ${x.name}.${d.guideline ? ` The manuscript follows the ${d.guideline} reporting guidelines.` : ''} The authors declare no conflicts of interest.`, ``,
+    `Thank you for considering our manuscript. We look forward to hearing from you.`, ``,
+    `Sincerely,`, ``,
+    `${first}, on behalf of all authors`,
+    d.authorLine ? d.authorLine : '[Author list]',
+    `[Affiliation, email and ORCID of the corresponding author]`
+  ];
+  return lines.filter((l, i, arr) => !(l === '' && arr[i - 1] === '')).join('\n');
+}
+const REQF = [['words', 'Palabras del texto principal (máx.)'], ['abs', 'Palabras del resumen (máx.)'], ['refs', 'Referencias (máx.)'], ['figtab', 'Tablas + figuras (máx.)'], ['kw', 'Palabras clave (máx.)']];
+function formatPanel(p, x, o) {
+  const d = p.doc, rq = S.reqs[x.key] || {}, n = o && o.r.norms;
+  const guide = x.dj && x.dj.guide ? x.dj.guide : 'https://www.google.com/search?q=' + encodeURIComponent('"' + x.name + '" guide for authors');
+  const items = [];
+  const chk = (label, val, max, unit, obs) => {
+    if (!d) return;
+    if (max) items.push({ s: val <= max ? 'ok' : 'bad', t: `${label}: ${nf0.format(val)} ${unit} (máximo ${nf0.format(max)})`, h: val > max ? `Te sobran ${nf0.format(val - max)} ${unit}.` : '' });
+    else items.push({ s: 'warn', t: `${label}: ${nf0.format(val)} ${unit}`, h: obs || 'Comprueba el límite en las normas y escríbelo abajo.' });
+  };
+  if (d) {
+    chk('Texto principal', d.mainWords, +rq.words, 'palabras');
+    chk('Resumen', d.absWords, +rq.abs, 'palabras', n && n.absW ? `Sus artículos recientes rondan ${n.absW} palabras de resumen.` : '');
+    chk('Referencias', d.nRefs, +rq.refs, 'referencias', n && n.refs ? `Sus artículos recientes usan una mediana de ${n.refs} referencias.` : '');
+    chk('Tablas y figuras', d.nTables + d.nFigs, +rq.figtab, 'elementos');
+    chk('Palabras clave', d.kws.length, +rq.kw, '');
+    if (rq.style) items.push({ s: !d.style || d.style === rq.style || (rq.style === 'APA' && d.style === 'Autor-año') ? 'ok' : 'bad', t: `Estilo de citas: el tuyo es ${d.style || 'desconocido'}; la revista pide ${rq.style}`, h: d.style && d.style !== rq.style ? 'Cambia el estilo con tu gestor de referencias (Zotero, Mendeley, EndNote).' : '' });
+    if (rq.structured === 'si') items.push({ s: d.structured ? 'ok' : 'bad', t: d.structured ? 'Resumen estructurado, como pide' : 'Pide resumen estructurado y el tuyo no lo es', h: '' });
+    if (rq.structured === 'no') items.push({ s: d.structured ? 'bad' : 'ok', t: d.structured ? 'Pide resumen sin apartados y el tuyo los tiene' : 'Resumen sin apartados, como pide', h: '' });
+    for (const c of docChecks(d).C.filter(c => c.s !== 'ok')) items.push({ s: c.s, t: c.label, h: c.detail });
+  }
+  return `<div class="phead"><h2>Adaptar a ${esc(x.name.length > 40 ? x.name.slice(0, 40) + '…' : x.name)}</h2><a class="btn small" href="${esc(guide)}" target="_blank" rel="noopener">Normas para autores</a></div>
+  ${d ? `<ul class="checks">${items.map(i => `<li data-s="${i.s}">${CHK[i.s]}<div><b>${esc(i.t)}</b>${i.h ? `<span>${esc(i.h)}</span>` : ''}</div></li>`).join('')}</ul>` : '<p class="note">Sube el .docx en Journal Match para comparar tu manuscrito con sus normas.</p>'}
+  <details class="sim reqs" ${Object.keys(rq).length ? '' : 'open'}><summary>Límites de esta revista ${Object.keys(rq).length ? '(apuntados)' : '(apúntalos de sus normas)'}</summary>
+    <div class="reqgrid">${REQF.map(([k, l]) => `<label class="field"><span>${l}</span><input type="number" min="0" data-req="${esc(x.key)}" data-f="${k}" value="${esc(rq[k] || '')}"></label>`).join('')}
+      <label class="field"><span>Estilo de citas</span><select data-req="${esc(x.key)}" data-f="style"><option value="">Sin indicar</option>${['APA', 'Vancouver', 'Harvard', 'AMA', 'Otro'].map(v => `<option${rq.style === v ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
+      <label class="field"><span>Resumen estructurado</span><select data-req="${esc(x.key)}" data-f="structured"><option value="">Sin indicar</option><option value="si"${rq.structured === 'si' ? ' selected' : ''}>Obligatorio</option><option value="no"${rq.structured === 'no' ? ' selected' : ''}>No permitido</option></select></label>
+    </div>
+    <p class="note">Se guardan para esta revista y sirven para todos tus proyectos.</p>
+  </details>`;
+}
+
+function curProject() { const h = location.hash.slice(1); return h.startsWith('proyecto-') ? S.projects.find(q => q.id === h.slice(9)) : null; }
+function logState(p, k, s) { (p.log = p.log || []).push({ t: Date.now(), j: (xOf(k) || {}).name || k, s }); }
+function projectClick(e) {
+  const t = e.target.closest('[data-p-rematch],[data-p-askdel],[data-p-nodel],[data-p-del],[data-p-auto],[data-p-up],[data-p-down],[data-p-rm],[data-p-add],[data-p-letter],[data-p-copy],[data-p-regen]');
+  if (!t) return false;
+  const p = curProject(); if (!p) return true;
+  const D = t.dataset, mv = (k, dlt) => { const i = p.plan.indexOf(k), j = i + dlt; if (i < 0 || j < 0 || j >= p.plan.length) return; [p.plan[i], p.plan[j]] = [p.plan[j], p.plan[i]]; };
+  if ('pRematch' in D) {
+    S.activeProject = p.id; S.match = structuredClone(p.match); store.set('match-v1', S.match);
+    if (p.doc) { S.doc = structuredClone(p.doc); store.set('doc-v1', S.doc); }
+    $('#mtitle').value = p.title; $('#mabs').value = p.abs || ''; $('#mkw').value = p.kw || '';
+    renderDocPanel(); location.hash = '#match'; toast('Pulsa «Buscar revistas» para actualizar este proyecto.'); return true;
+  }
+  if ('pAskdel' in D) { $('#pdel').hidden = false; return true; }
+  if ('pNodel' in D) { $('#pdel').hidden = true; return true; }
+  if ('pDel' in D) { S.projects = S.projects.filter(q => q.id !== p.id); if (S.activeProject === p.id) S.activeProject = null; saveProjects(); location.hash = '#proyectos'; toast('Proyecto eliminado.'); return true; }
+  if ('pCopy' in D) { const ta = $('#p-letter-t'); navigator.clipboard.writeText(ta.value).then(() => toast('Carta copiada.')).catch(() => { ta.select(); toast('Pulsa Ctrl+C para copiarla.'); }); return true; }
+  if ('pLetter' in D) { p.letterKey = D.pLetter; saveProjects(); renderProject(p); $('#p-letter').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return true; }
+  if ('pRegen' in D) { delete (p.letter || {})[D.pRegen]; }
+  if ('pAuto' in D) { p.plan = autoPlan(p); toast('Plan rehecho.'); }
+  if ('pUp' in D) mv(D.pUp, -1);
+  if ('pDown' in D) mv(D.pDown, 1);
+  if ('pRm' in D) p.plan = p.plan.filter(k => k !== D.pRm);
+  if ('pAdd' in D) { const v = $('#p-add').value; if (v && !p.plan.includes(v)) p.plan.push(v); }
+  p.updated = new Date().toISOString(); saveProjects(); renderProject(p);
+  return true;
+}
+function projectChange(e) {
+  const t = e.target, p = curProject();
+  if (t.dataset.req !== undefined) {
+    const k = t.dataset.req, r = S.reqs[k] = S.reqs[k] || {};
+    if (t.value === '') delete r[t.dataset.f]; else r[t.dataset.f] = t.value;
+    if (!Object.keys(r).length) delete S.reqs[k];
+    store.set('reqs-v1', S.reqs); idb.set('reqs', S.reqs);
+    if (p) { const keep = $('#p-letter-t').value; renderProject(p); $('#p-letter-t').value = keep; }
+    return;
+  }
+  if (!p) return;
+  if (t.dataset.pState !== undefined) { const k = t.dataset.pState, st = p.status[k] = p.status[k] || {}; st.state = t.value; if (!st.date && t.value !== 'Sin enviar') st.date = new Date().toISOString().slice(0, 10); logState(p, k, t.value); }
+  else if (t.dataset.pDate !== undefined) { (p.status[t.dataset.pDate] = p.status[t.dataset.pDate] || {}).date = t.value; }
+  else if (t.dataset.pLsel !== undefined) { p.letterKey = t.value; }
+  else return;
+  p.updated = new Date().toISOString(); saveProjects(); renderProject(p);
+}
+function projectInput(e) {
+  const t = e.target, p = curProject(); if (!p) return;
+  if (t.dataset.pNotes !== undefined) p.notes = t.value;
+  else if (t.dataset.pLtext !== undefined) (p.letter = p.letter || {})[t.dataset.pLtext] = t.value;
+  else return;
+  clearTimeout(projectInput.h); projectInput.h = setTimeout(saveProjects, 600);
+}
+
+/* ---------- Copia de seguridad ---------- */
+function exportBackup() {
+  const data = { app: 'brujula-editorial', v: 1, saved: new Date().toISOString(), jcr: S.jcr, projects: S.projects, reqs: S.reqs, accov: store.get('accov-v1', {}), cmp: S.cmp };
+  downloadBlob(new Blob([JSON.stringify(data)], { type: 'application/json' }), 'brujula-copia-' + new Date().toISOString().slice(0, 10) + '.json');
+  toast('Copia descargada. Guárdala en un sitio seguro.');
+}
+async function importBackup(file) {
+  let d; try { d = JSON.parse(await file.text()); } catch (e) { toast('Ese fichero no es una copia de Brújula Editorial.'); return; }
+  if (!d || d.app !== 'brujula-editorial') { toast('Ese fichero no es una copia de Brújula Editorial.'); return; }
+  if (d.jcr) { S.jcr = d.jcr; await saveJCR(); }
+  const ids = new Set(S.projects.map(p => p.id)); let added = 0;
+  for (const p of d.projects || []) if (!ids.has(p.id)) { S.projects.push(p); added++; }
+  S.reqs = Object.assign({}, d.reqs || {}, S.reqs); store.set('reqs-v1', S.reqs); idb.set('reqs', S.reqs);
+  store.set('accov-v1', Object.assign({}, d.accov || {}, store.get('accov-v1', {})));
+  await saveProjects(); build(); renderDatos();
+  toast(`Copia restaurada: ${d.jcr ? Object.keys(d.jcr.journals).length + ' revistas JCR, ' : ''}${added} proyectos nuevos.`);
+}
+
 /* ---------- Router y eventos ---------- */
 function route() {
   const h = (location.hash || '#buscar').slice(1);
-  const v = h.startsWith('ficha-') ? 'ficha' : (['buscar', 'match', 'comparar', 'datos'].includes(h) ? h : 'buscar');
+  const v = h.startsWith('ficha-') ? 'ficha' : h.startsWith('proyecto-') ? 'proyecto' : (['buscar', 'match', 'proyectos', 'comparar', 'datos'].includes(h) ? h : 'buscar');
   $$('main > section').forEach(s => s.hidden = s.id !== 'v-' + v);
-  $$('.tab').forEach(t => t.toggleAttribute('aria-current', t.dataset.v === v) || (t.dataset.v === v && t.setAttribute('aria-current', 'page')));
-  $$('.tab').forEach(t => { if (t.dataset.v === v) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
+  const tv = v === 'proyecto' ? 'proyectos' : v;
+  $$('.tab').forEach(t => { if (t.dataset.v === tv) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
   if (v === 'buscar') renderList(false);
   if (v === 'ficha') renderFicha(S.byHash[h]);
   if (v === 'comparar') renderCompare();
   if (v === 'match') renderMatch();
   if (v === 'datos') renderDatos();
+  if (v === 'proyectos') renderProjects();
+  if (v === 'proyecto') renderProject(S.projects.find(q => q.id === h.slice(9)));
   if (v !== 'buscar') window.scrollTo(0, 0);
 }
 document.addEventListener('click', e => {
@@ -1023,7 +1415,10 @@ document.addEventListener('click', e => {
   if (e.target.id === 'cmpClear') { S.cmp = []; store.set('cmp-v1', S.cmp); updCount(); renderCompare(); return; }
   if (e.target.id === 'jdel') { $('#jconfirm').hidden = false; return; }
   if (e.target.id === 'jno') { $('#jconfirm').hidden = true; return; }
-  if (e.target.id === 'jyes') { S.jcr = null; store.del('jcr-v1'); build(); renderDatos(); toast('Datos JCR borrados.'); return; }
+  if (e.target.id === 'jyes') { S.jcr = null; saveJCR(); build(); renderDatos(); toast('Datos JCR borrados.'); return; }
+  if (e.target.id === 'bkExport') { exportBackup(); return; }
+  if (e.target.id === 'saveProject') { saveMatchAsProject(); return; }
+  if (projectClick(e)) return;
   const mf = e.target.closest('[data-mf]'); if (mf) { S.mfilter = mf.dataset.mf; renderMatch(); return; }
   const ms = e.target.closest('[data-ms]'); if (ms) { S.msort = ms.dataset.ms; renderMatch(); return; }
   const ov = e.target.closest('[data-ov]'); if (ov) { const x = S.list.find(y => y.key === ov.dataset.ov); const v = $('#ov-' + CSS.escape(x.hash)).value; if (!v) { toast('Escribe un porcentaje entre 1 y 99.'); return; } setOverride(x.key, v); renderFicha(x); toast('Guardado. Se usará ' + Math.round(v) + '% para esta revista.'); return; }
@@ -1034,6 +1429,9 @@ $$('#fquart input').forEach(i => i.addEventListener('change', () => renderList(t
 $('#mrun').addEventListener('click', runMatch);
 $('#mfile').addEventListener('change', e => e.target.files[0] && readDocx(e.target.files[0]));
 $('#jfile').addEventListener('change', e => handleJcrFiles([...e.target.files]));
+$('#bkFile').addEventListener('change', e => { if (e.target.files[0]) importBackup(e.target.files[0]); e.target.value = ''; });
+document.addEventListener('change', projectChange);
+document.addEventListener('input', projectInput);
 for (const [d, fn] of [['#drop', fs => fs[0] && readDocx(fs[0])], ['#jdrop', fs => handleJcrFiles(fs)]]) {
   const el = $(d);
   el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('over'); });
@@ -1047,6 +1445,10 @@ window.addEventListener('hashchange', route);
   const dr = store.get('mdraft-v1', null);
   if (dr) { $('#mtitle').value = dr.title || ''; $('#mabs').value = dr.abs || ''; $('#mkw').value = dr.kw || ''; }
   loadFilters(); updCount();
+  const ij = await idb.get('jcr'); if (ij) S.jcr = ij; else if (S.jcr) idb.set('jcr', S.jcr);
+  const ip = await idb.get('projects'); if (ip) S.projects = ip; else if (S.projects.length) idb.set('projects', S.projects);
+  if (S.jcr) persistStorage().then(() => { if (location.hash === '#datos') renderDatos(); });
+  updPrjCount();
   S.doc = store.get('doc-v1', null); renderDocPanel();
   $('#list').innerHTML = '<div class="empty">Cargando revistas…</div>';
   try { S.pub = await (await fetch('data/revistas.json')).json(); }
