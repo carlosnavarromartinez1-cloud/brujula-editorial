@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brújula Editorial</title>
+<meta name="description" content="Elige revista para tus manuscritos: JCR, precios, requisitos y encaje temático.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+/* Herramienta de trabajo: barra superior fija con pestañas, contenido a una columna ancha; filas densas tipo tabla que pasan a tarjetas en el móvil. */
+:root{
+  color-scheme: light;
+  --bg:#f3f5f6; --surface:#ffffff; --sunk:#eaeef0; --ink:#14191d; --muted:#5a6670; --line:#dde2e6;
+  --accent:#0b6e63; --accent-ink:#ffffff; --accent-soft:#dcefeb;
+  --q1:#0e3d7e; --q1-ink:#ffffff; --q2:#2370cd; --q2-ink:#ffffff; --q3:#9dc8f7; --q3-ink:#0b1b2e; --q4:#dde9f6; --q4-ink:#0b1b2e;
+  --bar:#257de0; --bar-soft:#b6d5f8;
+  --good:#0a7d1c; --good-soft:#e1f3e3; --warn:#8a5a00; --warn-soft:#fdf0d2; --bad:#b5292a; --bad-soft:#fbe3e3;
+  --f-display:"Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Inter", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --r:8px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  color-scheme: dark;
+  --bg:#0e1214; --surface:#161b1e; --sunk:#1d2326; --ink:#e7ecee; --muted:#9aa6ae; --line:#2b3236;
+  --accent:#3dbfa9; --accent-ink:#06201c; --accent-soft:#163430;
+  --q1:#6aabf1; --q1-ink:#06182c; --q2:#338ced; --q2-ink:#ffffff; --q3:#1b64be; --q3-ink:#ffffff; --q4:#23384f; --q4-ink:#dbe8f6;
+  --bar:#338ced; --bar-soft:#1f4573;
+  --good:#53c556; --good-soft:#15301a; --warn:#f2b636; --warn-soft:#342a12; --bad:#f07374; --bad-soft:#3a1c1d;
+}}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0e1214; --surface:#161b1e; --sunk:#1d2326; --ink:#e7ecee; --muted:#9aa6ae; --line:#2b3236;
+  --accent:#3dbfa9; --accent-ink:#06201c; --accent-soft:#163430;
+  --q1:#6aabf1; --q1-ink:#06182c; --q2:#338ced; --q2-ink:#ffffff; --q3:#1b64be; --q3-ink:#ffffff; --q4:#23384f; --q4-ink:#dbe8f6;
+  --bar:#338ced; --bar-soft:#1f4573;
+  --good:#53c556; --good-soft:#15301a; --warn:#f2b636; --warn-soft:#342a12; --bad:#f07374; --bad-soft:#3a1c1d;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body)}
+[hidden]{display:none!important}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* Barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:20px;min-height:58px;flex-wrap:wrap;padding-block:6px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:700;font-size:18px;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+.brand svg{flex:none}
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{font:500 14px var(--f-body);color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:6px;display:flex;align-items:center;gap:6px}
+.tab:hover{background:var(--sunk);color:var(--ink)}
+.tab[aria-current="page"]{background:var(--accent-soft);color:var(--ink)}
+.count{font:500 12px var(--f-mono);background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:0 7px;min-width:20px;text-align:center}
+.count[data-n="0"]{display:none}
+
+main{padding-block:24px 64px}
+.view-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.view-head h1{font-size:26px;letter-spacing:-.015em}
+.view-head p{margin:4px 0 0;color:var(--muted);max-width:68ch}
+
+.banner{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 30%,transparent);border-radius:var(--r);padding:12px 16px;margin-bottom:18px}
+.banner p{margin:0;max-width:72ch}
+.btn{font:600 14px var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:6px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.small{font-size:13px;padding:5px 10px}
+
+/* Filtros */
+.filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.6fr) auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field>span,.lbl{font:600 11px var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+input[type=text],input[type=number],input[type=search],select,textarea{font:14px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;min-width:0}
+textarea{resize:vertical;line-height:1.5}
+.qset{display:flex;gap:4px}
+.qset label{cursor:pointer}
+.qset input{position:absolute;opacity:0;pointer-events:none}
+.qset span{display:inline-block;font:600 13px var(--f-mono);padding:7px 9px;border-radius:6px;border:1px solid var(--line);color:var(--muted);background:var(--bg)}
+.qset input:checked+span{background:var(--q1);border-color:var(--q1);color:var(--q1-ink)}
+.qset input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.check{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.resbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 2px 8px;color:var(--muted);font-size:14px}
+
+/* Lista de revistas */
+.list{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 72px 132px 84px 118px;gap:16px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row.head{background:var(--sunk);padding-block:8px}
+.row:not(.head):hover{background:color-mix(in srgb,var(--sunk) 55%,transparent)}
+.r-name{font-weight:600;color:var(--ink);text-decoration:none;font-size:15px}
+.r-name:hover{text-decoration:underline;color:var(--accent)}
+.r-meta{color:var(--muted);font-size:13px;margin-top:1px}
+.chips{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px}
+.cat{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+.q{font:600 11px var(--f-mono);padding:1px 6px;border-radius:4px;letter-spacing:.02em}
+.q[data-q="Q1"]{background:var(--q1);color:var(--q1-ink)}
+.q[data-q="Q2"]{background:var(--q2);color:var(--q2-ink)}
+.q[data-q="Q3"]{background:var(--q3);color:var(--q3-ink)}
+.q[data-q="Q4"]{background:var(--q4);color:var(--q4-ink)}
+.q[data-q="N/A"],.q[data-q=""]{background:var(--sunk);color:var(--muted)}
+.num{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:14px}
+.num .sub{display:block;font:12px var(--f-body);color:var(--muted)}
+.row .lbl.m{display:none}
+.tag{display:inline-block;font:600 11px var(--f-body);padding:2px 7px;border-radius:10px;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.tag.oa{background:var(--good-soft);color:var(--good)}
+.cmp{justify-self:end}
+.cmp[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.more{display:flex;justify-content:center;padding:14px}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+
+/* Ficha */
+.back{display:inline-flex;gap:6px;align-items:center;color:var(--muted);text-decoration:none;font-size:14px;margin-bottom:12px}
+.back:hover{color:var(--ink)}
+.f-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;margin-bottom:18px}
+.f-head h1{font-size:30px;letter-spacing:-.02em;max-width:30ch}
+.f-head .r-meta{font-size:14px;margin-top:6px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:18px}
+.kpi{background:var(--surface);padding:12px 14px;min-width:0}
+.kpi b{display:block;font:600 22px var(--f-display);margin-top:2px;letter-spacing:-.01em}
+.kpi small{color:var(--muted);font-size:12px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;min-width:0}
+.panel h2{font-size:16px;margin-bottom:12px}
+.panel+.panel{margin-top:0}
+dl.kv{display:grid;grid-template-columns:minmax(120px,38%) minmax(0,1fr);gap:8px 14px;margin:0;font-size:14px}
+dl.kv dt{color:var(--muted)}
+dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.cats-t{width:100%;border-collapse:collapse;font-size:14px}
+.cats-t td{padding:7px 0;border-top:1px solid var(--line)}
+.cats-t tr:first-child td{border-top:0}
+.cats-t td:last-child{text-align:right}
+.topics{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.topics li{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:4px 10px;font-size:13px}
+.topics .tb{grid-column:1/-1;height:4px;background:var(--sunk);border-radius:2px;overflow:hidden}
+.topics .tb i{display:block;height:100%;background:var(--bar);border-radius:2px}
+.topics .n{text-align:right;color:var(--muted)}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--surface);font-size:12px;padding:4px 8px;border-radius:4px;white-space:nowrap;transform:translate(-50%,-110%)}
+
+/* Comparador */
+.ctable-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.ctable{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
+.ctable th,.ctable td{padding:10px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+.ctable thead th{border-top:0;font-family:var(--f-display);font-size:15px;vertical-align:bottom;min-width:160px}
+.ctable tbody th{font:600 12px var(--f-body);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);white-space:nowrap;width:1%}
+.ctable td.best{background:var(--good-soft)}
+.ctable thead a{color:var(--ink);text-decoration:none}
+.ctable thead a:hover{text-decoration:underline}
+
+/* Journal Match */
+.mgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;align-items:start}
+.mform{display:flex;flex-direction:column;gap:12px;position:sticky;top:76px}
+.drop{border:1.5px dashed var(--line);border-radius:var(--r);padding:14px;text-align:center;color:var(--muted);font-size:14px;cursor:pointer;background:var(--bg)}
+.drop:hover,.drop.over{border-color:var(--accent);color:var(--ink)}
+.drop input{display:none}
+.progress{font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.spin{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.spin{animation-duration:3s}}
+.topicline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px;font-size:14px}
+.mres{display:flex;flex-direction:column;gap:10px}
+.mcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 14px}
+.mcard .rank{font:600 18px var(--f-display);color:var(--muted);grid-row:span 3}
+.mcard .r-name{font-size:16px}
+.mtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;grid-column:2/4;flex-wrap:wrap}
+.mfacts{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted)}
+.mfacts b{color:var(--ink);font-family:var(--f-mono);font-weight:500}
+.why{grid-column:2/4;margin:6px 0 0;padding-left:18px;font-size:14px}
+.why li{margin:2px 0}
+.sim{grid-column:2/4;font-size:13px;margin-top:4px}
+.sim summary{cursor:pointer;color:var(--accent);font-weight:500}
+.sim ul{margin:6px 0 0;padding-left:18px;color:var(--muted)}
+.light{display:inline-flex;align-items:center;gap:6px;font:600 13px var(--f-body);padding:3px 10px 3px 8px;border-radius:12px;white-space:nowrap}
+.light svg{flex:none}
+.light[data-l="alta"]{background:var(--good-soft);color:var(--good)}
+.light[data-l="media"]{background:var(--warn-soft);color:var(--warn)}
+.light[data-l="baja"]{background:var(--bad-soft);color:var(--bad)}
+.fitbar{display:flex;align-items:center;gap:8px;font:500 13px var(--f-mono)}
+.fitbar span{display:block;width:84px;height:6px;background:var(--sunk);border-radius:3px;overflow:hidden}
+.fitbar i{display:block;height:100%;background:var(--bar);border-radius:3px}
+.disclaimer{font-size:13px;color:var(--muted);background:var(--sunk);border-radius:var(--r);padding:10px 14px;margin:0 0 12px}
+.msegs{display:flex;gap:4px;flex-wrap:wrap}
+.msegs button{font:500 13px var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:6px;padding:5px 10px;cursor:pointer}
+.msegs button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+
+/* Datos */
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:8px;font-size:14px;z-index:50;max-width:calc(100% - 32px)}
+
+@media (max-width: 980px){
+  .filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .filters .f-q{grid-column:1/-1}
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .mgrid{grid-template-columns:minmax(0,1fr)}
+  .mform{position:static}
+}
+@media (max-width: 720px){
+  .row.head{display:none}
+  .row{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px}
+  .row .r-main{grid-column:1/-1}
+  .row .num{text-align:left}
+  .row .lbl.m{display:block}
+  .row .cmp{grid-column:1/-1;justify-self:stretch;justify-content:center}
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  .f-head h1{font-size:24px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mcard{grid-template-columns:26px minmax(0,1fr)}
+  .mtop,.mfacts,.why,.sim{grid-column:2/3}
+  .top .wrap{gap:6px}
+  .tab{padding:6px 9px}
+}
+@media (max-width: 460px){ .filters{grid-template-columns:minmax(0,1fr)} }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#buscar" aria-label="Brújula Editorial, inicio">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.5" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M13 5.5 16 13l-3 7.5L10 13z" fill="var(--accent)"/><circle cx="13" cy="13" r="1.6" fill="var(--surface)"/></svg>
+      Brújula Editorial
+    </a>
+    <nav class="tabs" aria-label="Secciones">
+      <a class="tab" href="#buscar" data-v="buscar">Buscar</a>
+      <a class="tab" href="#match" data-v="match">Journal Match</a>
+      <a class="tab" href="#comparar" data-v="comparar">Comparar <span class="count" id="cmpCount" data-n="0">0</span></a>
+      <a class="tab" href="#datos" data-v="datos">Mis datos JCR</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- BUSCAR -->
+  <section id="v-buscar" hidden>
+    <div class="view-head">
+      <div>
+        <h1>Revistas de tu campo</h1>
+        <p>Oncología, deporte, rehabilitación, fisiología, salud pública, medicina general, psicología y educación. Pulsa una revista para ver su ficha completa.</p>
+      </div>
+    </div>
+    <div class="banner" id="jcrBanner" hidden>
+      <p><strong>Faltan tus datos JCR.</strong> Sin ellos no se ven el JIF ni los cuartiles. Cárgalos una vez y se quedan guardados solo en este navegador.</p>
+      <a class="btn primary" href="#datos">Cargar ficheros JCR</a>
+    </div>
+    <form class="filters" id="filters" onsubmit="return false">
+      <label class="field"><span>Buscar</span><input type="search" id="fq" placeholder="Nombre, ISSN, editorial o tema (p. ej. breast cancer)" autocomplete="off"></label>
+      <label class="field"><span>Categoría JCR</span><select id="fcat"><option value="">Todas las categorías</option></select></label>
+      <div class="field f-q"><span>Cuartil</span>
+        <div class="qset" id="fquart">
+          <label><input type="checkbox" value="Q1" checked><span>Q1</span></label>
+          <label><input type="checkbox" value="Q2" checked><span>Q2</span></label>
+          <label><input type="checkbox" value="Q3"><span>Q3</span></label>
+          <label><input type="checkbox" value="Q4"><span>Q4</span></label>
+        </div>
+      </div>
+      <label class="field"><span>Acceso</span>
+        <select id="facc"><option value="">Todas</option><option value="oa">Solo open access</option><option value="free">Sin coste de publicación</option><option value="hyb">Híbridas o suscripción</option></select>
+      </label>
+      <label class="field"><span>APC máximo (USD)</span><input type="number" id="fapc" min="0" step="100" placeholder="Sin límite"></label>
+      <label class="field"><span>Ordenar por</span>
+        <select id="fsort"><option value="jif">JIF (mayor a menor)</option><option value="h">Índice h</option><option value="vol">Artículos al año</option><option value="apc">APC (menor a mayor)</option><option value="name">Nombre</option></select>
+      </label>
+    </form>
+    <div class="resbar"><span id="resCount"></span><label class="check"><input type="checkbox" id="funk" checked> Incluir revistas con precio sin confirmar</label></div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <!-- FICHA -->
+  <section id="v-ficha" hidden></section>
+
+  <!-- MATCH -->
+  <section id="v-match" hidden>
+    <div class="view-head">
+      <div>
+        <h1>Journal Match</h1>
+        <p>Pega el título y el resumen de tu manuscrito, o arrastra el .docx. Busca lo más parecido publicado desde 2019 y ordena las revistas por encaje.</p>
+      </div>
+    </div>
+    <div class="mgrid">
+      <form class="mform panel" id="mform" onsubmit="return false">
+        <label class="drop" id="drop" for="mfile">Arrastra aquí el manuscrito (.docx) o <u>elige el archivo</u><input type="file" id="mfile" accept=".docx"></label>
+        <label class="field"><span>Título</span><input type="text" id="mtitle"></label>
+        <label class="field"><span>Resumen</span><textarea id="mabs" rows="9"></textarea></label>
+        <label class="field"><span>Palabras clave</span><input type="text" id="mkw" placeholder="Separadas por punto y coma"></label>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <button class="btn primary" id="mrun" type="button">Buscar revistas</button>
+          <span class="progress" id="mprog" hidden><span class="spin"></span><span id="mprogt"></span></span>
+        </div>
+        <p class="note">El título, el resumen y las palabras clave se envían a OpenAlex como una búsqueda. El texto completo del manuscrito no sale de tu ordenador y no se guarda en ningún servidor.</p>
+      </form>
+      <div id="mout"></div>
+    </div>
+  </section>
+
+  <!-- COMPARAR -->
+  <section id="v-comparar" hidden></section>
+
+  <!-- DATOS -->
+  <section id="v-datos" hidden>
+    <div class="view-head">
+      <div>
+        <h1>Mis datos JCR</h1>
+        <p>Los ficheros que exportas de Journal Citation Reports se leen aquí, en tu navegador. No se suben a ningún sitio: la licencia de Clarivate no permite publicarlos.</p>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="panel">
+        <h2>Cargar exportaciones</h2>
+        <label class="drop" id="jdrop" for="jfile">Arrastra aquí los CSV de JCR o <u>elígelos</u> (puedes seleccionar varios a la vez)<input type="file" id="jfile" accept=".csv,text/csv" multiple></label>
+        <div id="jstat" style="margin-top:14px"></div>
+      </div>
+      <div class="panel">
+        <h2>Cómo exportar desde JCR</h2>
+        <ol class="steps">
+          <li>Entra en jcr.clarivate.com con tu acceso institucional y abre <strong>Journals</strong>.</li>
+          <li>En <strong>Categories</strong> marca una sola categoría (cada exportación admite unas 1.000 revistas).</li>
+          <li>En <strong>JIF Quartile</strong> marca Q1, Q2, Q3 y Q4. Pulsa <strong>Apply</strong>.</li>
+          <li>Pulsa <strong>Export</strong> y elige <strong>CSV</strong>. Repite con cada categoría.</li>
+          <li>Cada año, cuando salga el nuevo JCR (junio), vuelve a cargar los ficheros: los datos nuevos sustituyen a los antiguos.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const nf1 = new Intl.NumberFormat('es-ES', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const nf0 = new Intl.NumberFormat('es-ES', {maximumFractionDigits: 0});
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 3200); }
+
+const S = { pub: [], jcr: store.get('jcr-v1', null), list: [], byHash: {}, bySrc: {}, cmp: store.get('cmp-v1', []), match: store.get('match-v1', null), shown: 60 };
+
+/* ---------- JCR: lectura de los CSV ---------- */
+function parseCSV(text) {
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; }
+      else f += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  return rows;
+}
+const num = s => { const n = parseFloat(String(s ?? '').replace(/[,%\s]/g, '')); return isFinite(n) ? n : null; };
+function importJCR(texts) {
+  const J = S.jcr ? structuredClone(S.jcr) : { journals: {}, files: [] };
+  let added = 0, bad = 0;
+  for (const {name, text} of texts) {
+    const rows = parseCSV(text.replace(/^﻿/, ''));
+    const h = rows.findIndex(r => r[0] === 'Journal name');
+    if (h < 0) { bad++; continue; }
+    const hdr = rows[h], ix = n => hdr.indexOf(n);
+    const cJ = hdr.findIndex(x => / JIF$/.test(x)), cC = hdr.findIndex(x => / JCI$/.test(x));
+    const year = cJ >= 0 ? hdr[cJ].split(' ')[0] : '';
+    const filt = (rows[0] && rows[0][0]) || '';
+    const catM = filt.match(/Selected Categories:\s*(.+?)\s+Selected/);
+    let n = 0;
+    for (const r of rows.slice(h + 1)) {
+      if (r.length < 10 || !r[0].trim()) continue;
+      const clean = v => (v || '').trim() === 'N/A' ? '' : (v || '').trim();
+      const issn = clean(r[ix('ISSN')]), eissn = clean(r[ix('eISSN')]);
+      const key = issn || eissn || r[0].trim().toUpperCase();
+      let j = J.journals[key];
+      if (!j || j.year < year) {
+        const prevCats = j && j.year === year ? j.cats : [];
+        j = J.journals[key] = { name: r[0].trim(), abbr: r[ix('JCR Abbreviation')], publisher: r[ix('Publisher')], issn, eissn,
+          editions: r[ix('Edition')], cites: num(r[ix('Total Citations')]), jif: num(r[cJ]), jci: num(r[cC]),
+          oaPct: num(r[ix('% of Citable OA')]), year, cats: prevCats };
+      }
+      const cat = (r[ix('Category')] || '').trim();
+      const qq = (r[ix('JIF Quartile')] || '').trim();
+      const ex = j.cats.find(c => c.cat === cat);
+      if (ex) ex.q = qq; else j.cats.push({ cat, q: qq });
+      n++;
+    }
+    added += n;
+    J.files = J.files.filter(f => f.name !== name).concat({ name, rows: n, year, cat: catM ? catM[1] : '' });
+  }
+  for (const j of Object.values(J.journals)) {
+    const qs = j.cats.map(c => c.q).filter(q => /^Q[1-4]$/.test(q)).sort();
+    j.bestQ = qs[0] || 'N/A';
+  }
+  J.updated = new Date().toISOString();
+  S.jcr = J;
+  if (!store.set('jcr-v1', J)) toast('No se han podido guardar los datos en este navegador; se usarán solo mientras la página esté abierta.');
+  build();
+  return { added, bad };
+}
+
+/* ---------- Unir datos públicos + JCR ---------- */
+const RATE = { USD: 1, EUR: 1.08, GBP: 1.27, CHF: 1.13, JPY: 0.0067, CNY: 0.14, AUD: 0.66, CAD: 0.73, BRL: 0.18, PLN: 0.25, INR: 0.012, KRW: 0.00072 };
+function apcInfo(x) {
+  if (x.dj && x.dj.hasApc === false) return { usd: 0, label: 'Sin APC', src: 'DOAJ' };
+  if (x.oa && x.oa.apc != null) return { usd: x.oa.apc, label: nf0.format(x.oa.apc) + ' USD', src: 'OpenAlex' };
+  if (x.dj && x.dj.apc && x.dj.apc.length) {
+    const p = x.dj.apc.find(a => a[1] === 'USD') || x.dj.apc[0];
+    return { usd: RATE[p[1]] ? p[0] * RATE[p[1]] : null, label: nf0.format(p[0]) + ' ' + p[1], src: 'DOAJ' };
+  }
+  return { usd: null, label: x.isOA ? 'Sin confirmar' : 'Opcional', src: null };
+}
+function build() {
+  const J = S.jcr ? S.jcr.journals : {};
+  const idx = {};
+  for (const j of Object.values(J)) { if (j.issn) idx[j.issn] = j; if (j.eissn) idx[j.eissn] = j; idx[j.name.toUpperCase()] = j; }
+  const used = new Set();
+  const list = S.pub.map(p => {
+    const j = idx[p.issn] || idx[p.eissn] || idx[p.name.toUpperCase()] || null;
+    if (j) used.add(j);
+    return { name: p.name, publisher: p.publisher, issn: p.issn, eissn: p.eissn, oa: p.oa, dj: p.doaj, j };
+  });
+  for (const j of Object.values(J)) if (!used.has(j)) { used.add(j); list.push({ name: j.name, publisher: j.publisher, issn: j.issn, eissn: j.eissn, oa: null, dj: null, j }); }
+  S.byHash = {}; S.bySrc = {};
+  for (const x of list) {
+    x.key = x.issn || x.eissn || x.name.toUpperCase();
+    x.hash = 'ficha-' + (x.issn || x.eissn || x.name).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    x.isOA = !!(x.oa && (x.oa.isOA || x.oa.doaj)) || !!x.dj;
+    x.apc = apcInfo(x);
+    x.vol = x.oa ? (x.oa.yr['2025'] || x.oa.yr['2024'] || 0) : 0;
+    x.hay = [x.name, x.publisher, x.issn, x.eissn, x.j && x.j.abbr, ...(x.oa ? x.oa.top.map(t => t[0]) : []), ...((x.dj && x.dj.kw) || [])].join(' ').toLowerCase();
+    S.byHash[x.hash] = x;
+    if (x.oa) S.bySrc[x.oa.oa] = x;
+  }
+  S.list = list;
+  const cats = new Map();
+  for (const x of list) if (x.j) for (const c of x.j.cats) cats.set(c.cat, (cats.get(c.cat) || 0) + 1);
+  const sel = $('#fcat'), cur = sel.value;
+  sel.innerHTML = '<option value="">Todas las categorías</option>' + [...cats].sort((a, b) => a[0].localeCompare(b[0])).map(([c, n]) => `<option value="${esc(c)}">${esc(cap(c))} (${n})</option>`).join('');
+  sel.value = cur;
+  $$('#fquart input').forEach(i => i.disabled = !S.jcr);
+  $('#jcrBanner').hidden = !!S.jcr;
+}
+const cap = s => s.toLowerCase().replace(/(^|[\s,&-])([a-záéíóú])/g, (m, a, b) => a + b.toUpperCase()).replace(/\bAnd\b/g, 'and');
+const qchip = q => `<span class="q" data-q="${esc(q)}">${esc(q || '—')}</span>`;
+const fmtJif = x => x.j && x.j.jif != null ? nf1.format(x.j.jif) : '—';
+
+/* ---------- Vista: Buscar ---------- */
+function filtered() {
+  const q = $('#fq').value.trim().toLowerCase(), cat = $('#fcat').value, acc = $('#facc').value;
+  const apcMax = num($('#fapc').value), unk = $('#funk').checked;
+  const qs = $$('#fquart input:checked').map(i => i.value);
+  const terms = q.split(/\s+/).filter(Boolean);
+  let r = S.list.filter(x => {
+    if (terms.length && !terms.every(t => x.hay.includes(t))) return false;
+    if (S.jcr) {
+      const cs = x.j ? x.j.cats : [];
+      const pool = cat ? cs.filter(c => c.cat === cat) : cs;
+      if (cat && !pool.length) return false;
+      if (qs.length && qs.length < 4 && !pool.some(c => qs.includes(c.q))) return false;
+    }
+    if (acc === 'oa' && !x.isOA) return false;
+    if (acc === 'free' && x.apc.usd !== 0) return false;
+    if (acc === 'hyb' && x.isOA) return false;
+    if (apcMax != null) { if (x.apc.usd == null) { if (!unk) return false; } else if (x.apc.usd > apcMax) return false; }
+    if (!unk && x.apc.usd == null && acc !== 'hyb') { if (x.isOA) return false; }
+    return true;
+  });
+  const s = $('#fsort').value;
+  const by = { jif: x => -(x.j && x.j.jif != null ? x.j.jif : -1), h: x => -((x.oa && x.oa.h) || 0), vol: x => -x.vol, apc: x => (x.apc.usd == null ? 1e9 : x.apc.usd), name: null };
+  if (by[s]) r.sort((a, b) => by[s](a) - by[s](b) || a.name.localeCompare(b.name)); else r.sort((a, b) => a.name.localeCompare(b.name));
+  return r;
+}
+function rowHTML(x) {
+  const cats = x.j ? x.j.cats.map(c => `<span class="cat">${qchip(c.q)}${esc(cap(c.cat))}</span>`).join('') : '<span class="cat">Sin datos JCR cargados</span>';
+  const on = S.cmp.includes(x.key);
+  return `<article class="row">
+    <div class="r-main"><a class="r-name" href="#${x.hash}">${esc(x.name)}</a>
+      <div class="r-meta">${esc(x.publisher)} · <span class="mono">${esc(x.issn || x.eissn)}</span> ${x.isOA ? '<span class="tag oa">Open access</span>' : ''}</div>
+      <div class="chips">${cats}</div></div>
+    <div class="num"><span class="lbl m">JIF</span>${fmtJif(x)}</div>
+    <div class="num"><span class="lbl m">APC</span>${esc(x.apc.label)}${x.apc.usd == null && !x.isOA ? '<span class="sub">vía suscripción gratis</span>' : ''}</div>
+    <div class="num"><span class="lbl m">Art. 2025</span>${x.vol ? nf0.format(x.vol) : '—'}</div>
+    <button class="btn small cmp" type="button" data-k="${esc(x.key)}" aria-pressed="${on}">${on ? '✓ En comparador' : '+ Comparar'}</button>
+  </article>`;
+}
+function renderList(reset) {
+  if (reset) S.shown = 60;
+  const r = filtered();
+  $('#resCount').textContent = `${nf0.format(r.length)} revistas` + (S.jcr ? '' : ' (los cuartiles se activan al cargar tus datos JCR)');
+  const head = `<div class="row head"><span class="lbl">Revista</span><span class="lbl num">JIF</span><span class="lbl num">APC</span><span class="lbl num">Art. 2025</span><span></span></div>`;
+  $('#list').innerHTML = r.length ? head + r.slice(0, S.shown).map(rowHTML).join('') + (r.length > S.shown ? `<div class="more"><button class="btn" id="moreBtn" type="button">Mostrar ${Math.min(60, r.length - S.shown)} más</button></div>` : '')
+    : '<div class="empty">Ninguna revista cumple estos filtros. Prueba a quitar el límite de APC o a marcar más cuartiles.</div>';
+  saveFilters();
+}
+const FKEYS = ['fq', 'fcat', 'facc', 'fapc', 'fsort'];
+function saveFilters() { store.set('filters-v1', { v: FKEYS.map(k => $('#' + k).value), q: $$('#fquart input').map(i => i.checked), u: $('#funk').checked }); }
+function loadFilters() {
+  const f = store.get('filters-v1', null); if (!f) return;
+  FKEYS.forEach((k, i) => { if (f.v[i] != null) $('#' + k).value = f.v[i]; });
+  $$('#fquart input').forEach((i, n) => i.checked = !!f.q[n]); $('#funk').checked = f.u;
+}
+
+/* ---------- Comparador ---------- */
+function toggleCmp(k) {
+  const i = S.cmp.indexOf(k);
+  if (i >= 0) S.cmp.splice(i, 1);
+  else { if (S.cmp.length >= 5) { toast('El comparador admite 5 revistas. Quita una antes de añadir otra.'); return; } S.cmp.push(k); }
+  store.set('cmp-v1', S.cmp); updCount();
+  $$(`.cmp[data-k="${CSS.escape(k)}"]`).forEach(b => { const on = S.cmp.includes(k); b.setAttribute('aria-pressed', on); b.textContent = on ? '✓ En comparador' : '+ Comparar'; });
+  if (location.hash === '#comparar') renderCompare();
+}
+function updCount() { const c = $('#cmpCount'); c.textContent = S.cmp.length; c.dataset.n = S.cmp.length; }
+function renderCompare() {
+  const xs = S.cmp.map(k => S.list.find(x => x.key === k)).filter(Boolean);
+  const el = $('#v-comparar');
+  const head = `<div class="view-head"><div><h1>Comparador</h1><p>Hasta 5 revistas lado a lado. En verde, la mejor de cada fila.</p></div>${xs.length ? '<button class="btn" type="button" id="cmpClear">Vaciar</button>' : ''}</div>`;
+  if (!xs.length) { el.innerHTML = head + '<div class="panel empty">Todavía no has elegido revistas. Pulsa <strong>+ Comparar</strong> en el buscador, en una ficha o en los resultados de Journal Match.</div>'; return; }
+  const fit = S.match ? Object.fromEntries(S.match.rows.map(r => [r.key, r])) : {};
+  const rows = [
+    ['Mejor cuartil', x => x.j ? x.j.bestQ : null, x => x.j ? qchip(x.j.bestQ) : '—', 'min'],
+    ['JIF ' + (S.jcr ? (Object.values(S.jcr.journals)[0] || {}).year || '' : ''), x => x.j && x.j.jif, x => fmtJif(x), 'max'],
+    ['JCI', x => x.j && x.j.jci, x => x.j && x.j.jci != null ? nf1.format(x.j.jci) : '—', 'max'],
+    ['Categorías', null, x => x.j ? x.j.cats.map(c => `${qchip(c.q)} ${esc(cap(c.cat))}`).join('<br>') : '—'],
+    ['Índice h', x => x.oa && x.oa.h, x => x.oa && x.oa.h ? nf0.format(x.oa.h) : '—', 'max'],
+    ['Artículos 2025', x => x.vol || null, x => x.vol ? nf0.format(x.vol) : '—', 'max'],
+    ['Acceso', null, x => x.isOA ? '<span class="tag oa">Open access</span>' : 'Híbrida o suscripción'],
+    ['APC', x => x.apc.usd, x => esc(x.apc.label), 'min'],
+    ['Semanas hasta publicar', x => x.dj && x.dj.weeks, x => x.dj && x.dj.weeks ? x.dj.weeks + ' sem.' : '—', 'min'],
+    ['Revisión', null, x => x.dj && x.dj.review ? esc(x.dj.review.join(', ')) : '—'],
+    ['Encaje con tu manuscrito', x => fit[x.key] ? fit[x.key].fit : null, x => fit[x.key] ? `${Math.round(fit[x.key].fit * 100)}% ${light(fit[x.key].level)}` : (S.match ? 'Fuera del top' : 'Usa Journal Match'), 'max'],
+  ];
+  let h = head + '<div class="ctable-wrap"><table class="ctable"><thead><tr><th></th>' + xs.map(x => `<th><a href="#${x.hash}">${esc(x.name)}</a><br><button class="btn small cmp" type="button" data-k="${esc(x.key)}" aria-pressed="true" style="margin-top:6px">Quitar</button></th>`).join('') + '</tr></thead><tbody>';
+  for (const [lab, val, show, best] of rows) {
+    let bi = -1;
+    if (val && xs.length > 1) {
+      const vs = xs.map(val); const ok = vs.filter(v => v != null && v !== 'N/A');
+      if (ok.length > 1) { const t = best === 'max' ? ok.reduce((a, b) => a > b ? a : b) : ok.reduce((a, b) => a < b ? a : b); if (vs.filter(v => v === t).length === 1) bi = vs.indexOf(t); }
+    }
+    h += `<tr><th scope="row">${esc(lab)}</th>` + xs.map((x, i) => `<td class="${i === bi ? 'best' : ''}">${show(x)}</td>`).join('') + '</tr>';
+  }
+  el.innerHTML = h + '</tbody></table></div>';
+}
+
+/* ---------- Ficha ---------- */
+function barChart(yr) {
+  const years = ['2020', '2021', '2022', '2023', '2024', '2025', '2026'];
+  const vals = years.map(y => yr[y] || 0); const max = Math.max(...vals, 1);
+  const W = 520, H = 170, pl = 40, pb = 24, pt = 14, bw = (W - pl) / years.length;
+  const step = niceStep(max); const top = Math.ceil(max / step) * step;
+  const y = v => pt + (H - pt - pb) * (1 - v / top);
+  let g = '';
+  for (let v = 0; v <= top; v += step) g += `<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${pl - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="var(--f-mono)">${nf0.format(v)}</text>`;
+  const bars = years.map((yy, i) => {
+    const x = pl + i * bw + bw * 0.2, w = bw * 0.6, v = vals[i], partial = yy === '2026';
+    const hgt = Math.max(0, y(0) - y(v)); const r = Math.min(4, w / 2, hgt);
+    const d = hgt > 0 ? `M${x},${y(0)} V${y(v) + r} Q${x},${y(v)} ${x + r},${y(v)} H${x + w - r} Q${x + w},${y(v)} ${x + w},${y(v) + r} V${y(0)} Z` : '';
+    return `<g class="bar" data-tip="${yy}${partial ? ' (año en curso)' : ''}: ${nf0.format(v)} artículos"><rect x="${pl + i * bw}" y="${pt}" width="${bw}" height="${H - pt - pb}" fill="transparent"/>${d ? `<path d="${d}" fill="${partial ? 'var(--bar-soft)' : 'var(--bar)'}"/>` : ''}<text x="${x + w / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="var(--f-mono)">${yy}${partial ? '*' : ''}</text></g>`;
+  }).join('');
+  const li = 5; const lx = pl + li * bw + bw / 2;
+  const lab = vals[li] ? `<text x="${lx}" y="${y(vals[li]) - 5}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)" font-family="var(--f-mono)">${nf0.format(vals[li])}</text>` : '';
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Artículos publicados por año">${g}<line x1="${pl}" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)" stroke-width="1"/>${bars}${lab}</svg><div class="tip" hidden></div></div><p class="note">* 2026 aún incompleto. Fuente: OpenAlex.</p>`;
+}
+function niceStep(max) { const raw = max / 4, p = Math.pow(10, Math.floor(Math.log10(raw))); const n = raw / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
+function renderFicha(x) {
+  const el = $('#v-ficha');
+  if (!x) { el.innerHTML = '<a class="back" href="#buscar">← Volver al buscador</a><div class="panel empty">No encuentro esta revista. Puede que pertenezca a unos datos JCR que ya no están cargados.</div>'; return; }
+  const o = x.oa, d = x.dj, j = x.j, on = S.cmp.includes(x.key);
+  const issnQ = encodeURIComponent(x.issn || x.eissn);
+  const fit = S.match && S.match.rows.find(r => r.key === x.key);
+  const kp = (l, v, s) => `<div class="kpi"><span class="lbl">${l}</span><b>${v}</b>${s ? `<small>${s}</small>` : ''}</div>`;
+  const topMax = o && o.top.length ? o.top[0][1] : 1;
+  const totalOA = o ? Object.entries(o.yr).filter(([y]) => y >= '2021').reduce((a, [, v]) => a + v, 0) : 0;
+  el.innerHTML = `<a class="back" href="#buscar">← Volver al buscador</a>
+  <div class="f-head"><div><h1>${esc(x.name)}</h1>
+    <div class="r-meta">${esc(x.publisher)}${o && o.cc ? ' · ' + esc(o.cc) : ''} · ISSN <span class="mono">${esc(x.issn || '—')}</span> · eISSN <span class="mono">${esc(x.eissn || '—')}</span>${j && j.abbr ? ' · ' + esc(j.abbr) : ''}</div></div>
+    <button class="btn cmp" type="button" data-k="${esc(x.key)}" aria-pressed="${on}">${on ? '✓ En comparador' : '+ Comparar'}</button></div>
+  <div class="kpis">
+    ${kp('JIF ' + (j ? j.year : ''), fmtJif(x), j ? 'Mejor cuartil ' + j.bestQ : 'Carga tus datos JCR')}
+    ${kp('JCI', j && j.jci != null ? nf1.format(j.jci) : '—', '1 = media mundial')}
+    ${kp('Índice h', o && o.h ? nf0.format(o.h) : '—', 'OpenAlex')}
+    ${kp('Artículos 2025', x.vol ? nf0.format(x.vol) : '—', 'Huecos que ofrece al año')}
+    ${kp('APC', esc(x.apc.label), x.apc.src ? 'Fuente: ' + x.apc.src : (x.isOA ? 'Comprobar en la web' : 'Publicar es gratis por suscripción'))}
+    ${kp('Hasta publicar', d && d.weeks ? d.weeks + ' sem.' : '—', d && d.weeks ? 'Media declarada a DOAJ' : 'Sin dato público')}
+  </div>
+  <div class="grid2">
+    <div style="display:flex;flex-direction:column;gap:18px;min-width:0">
+      <div class="panel"><h2>Categorías y cuartiles JCR</h2>${j ? `<table class="cats-t"><tbody>${j.cats.map(c => `<tr><td>${esc(cap(c.cat))}</td><td>${qchip(c.q)}</td></tr>`).join('')}</tbody></table><p class="note">Solo aparecen las categorías que has exportado. Ediciones: ${esc(j.editions)}. Citas totales: ${j.cites != null ? nf0.format(j.cites) : '—'}. ${j.oaPct != null ? 'Artículos citables en abierto: ' + nf1.format(j.oaPct) + '%.' : ''}</p>` : '<p class="note">Carga tus ficheros JCR en <a href="#datos">Mis datos JCR</a> para ver JIF y cuartiles.</p>'}</div>
+      <div class="panel"><h2>Precio y condiciones</h2><dl class="kv">
+        <dt>Modelo</dt><dd>${x.isOA ? 'Open access completo' : 'Híbrida o suscripción: publicar es gratis y el open access es opcional, con pago.'}</dd>
+        <dt>APC</dt><dd>${esc(x.apc.label)}${x.apc.src === 'OpenAlex' ? ' (precio de catálogo)' : ''}</dd>
+        <dt>Exención de pago</dt><dd>${d ? (d.waiver ? 'Sí, ofrece exenciones' : 'No declarada') : 'Sin dato'}</dd>
+        <dt>Licencias</dt><dd>${d && d.lic && d.lic.length ? esc(d.lic.join(', ')) : 'Sin dato'}</dd>
+        <dt>Revisión por pares</dt><dd>${d && d.review ? esc(d.review.join(', ')) : 'Sin dato'}</dd>
+        <dt>En DOAJ</dt><dd>${d || (o && o.doaj) ? 'Sí' : 'No'}</dd>
+      </dl><p class="note">Muchas universidades españolas tienen acuerdos transformativos (CRUE-CSIC) con Elsevier, Springer, Wiley, Taylor & Francis y otras: el APC puede salirte gratis. Consúltalo con tu biblioteca.</p></div>
+      <div class="panel"><h2>Requisitos y enlaces</h2><div class="links">
+        ${d && d.guide ? `<a class="btn small" href="${esc(d.guide)}" target="_blank" rel="noopener">Normas para autores</a>` : ''}
+        ${d && d.scope ? `<a class="btn small" href="${esc(d.scope)}" target="_blank" rel="noopener">Objetivos y alcance</a>` : ''}
+        ${o && o.web ? `<a class="btn small" href="${esc(o.web)}" target="_blank" rel="noopener">Web de la revista</a>` : ''}
+        <a class="btn small" href="https://openpolicyfinder.jisc.ac.uk/search?q=${issnQ}" target="_blank" rel="noopener">Política de preprints y repositorio</a>
+        ${o ? `<a class="btn small" href="https://openalex.org/${o.oa}" target="_blank" rel="noopener">Ver en OpenAlex</a>` : ''}
+        <a class="btn small" href="https://www.google.com/search?q=${encodeURIComponent('"' + x.name + '" special issue call for papers')}" target="_blank" rel="noopener">Buscar special issues</a>
+      </div><p class="note">El límite de palabras, la estructura del resumen y la lista de requisitos se añadirán en la fase 3 (adaptación de formato).</p></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:18px;min-width:0">
+      ${fit ? `<div class="panel"><h2>Encaje con «${esc(S.match.title.slice(0, 60))}${S.match.title.length > 60 ? '…' : ''}»</h2><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:6px">${light(fit.level)}<span class="fitbar"><span><i style="width:${Math.round(fit.fit * 100)}%"></i></span>${Math.round(fit.fit * 100)}%</span></div><ul class="why">${fit.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}
+      <div class="panel"><h2>Artículos publicados por año</h2>${o ? barChart(o.yr) : '<p class="note">Sin datos de OpenAlex.</p>'}</div>
+      <div class="panel"><h2>Qué publica</h2>${o && o.top.length ? `<ul class="topics">${o.top.map(t => `<li><span>${esc(t[0])}</span><span class="n mono">${nf0.format(t[1])}</span><span class="tb"><i style="width:${(t[1] / topMax * 100).toFixed(1)}%"></i></span></li>`).join('')}</ul><p class="note">Los 10 temas con más artículos en toda la historia de la revista (${nf0.format(totalOA)} artículos desde 2021). Clasificación de OpenAlex, en inglés.</p>` : '<p class="note">Sin datos de temas.</p>'}</div>
+    </div>
+  </div>`;
+  const ch = $('.chart', el);
+  if (ch) {
+    const tip = $('.tip', ch);
+    $$('.bar', ch).forEach(b => {
+      b.addEventListener('pointerenter', e => { tip.textContent = b.dataset.tip; tip.hidden = false; const r = ch.getBoundingClientRect(), br = b.getBoundingClientRect(); tip.style.left = (br.left - r.left + br.width / 2) + 'px'; tip.style.top = (b.querySelector('path') ? b.querySelector('path').getBoundingClientRect().top - r.top : br.height) + 'px'; });
+      b.addEventListener('pointerleave', () => tip.hidden = true);
+    });
+  }
+}
+
+/* ---------- Journal Match ---------- */
+const ICON = {
+  alta: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="currentColor"/><path d="M4 7.2 6.1 9.2 10 5" stroke="var(--surface)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  media: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="currentColor"/><path d="M4 7h6" stroke="var(--surface)" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  baja: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="currentColor"/><path d="M4.8 4.8l4.4 4.4M9.2 4.8 4.8 9.2" stroke="var(--surface)" stroke-width="1.8" stroke-linecap="round"/></svg>'
+};
+const LNAME = { alta: 'Encaje alto', media: 'Encaje medio', baja: 'Encaje bajo' };
+const light = l => `<span class="light" data-l="${l}">${ICON[l]}${LNAME[l]}</span>`;
+async function oaGet(params) {
+  const u = 'https://api.openalex.org/works?' + new URLSearchParams(params);
+  for (let t = 0; t < 5; t++) {
+    let r;
+    try { r = await fetch(u); } catch (e) { await sleep(1500); continue; }
+    if (r.status === 429) { await sleep(1500 * (t + 1)); continue; }
+    if (!r.ok) { let m = ''; try { m = (await r.json()).message; } catch (e) {} throw new Error(m || 'OpenAlex respondió ' + r.status); }
+    return r.json();
+  }
+  throw new Error('OpenAlex no responde. Prueba de nuevo en un minuto.');
+}
+const sid = id => (id || '').split('/').pop();
+async function runMatch() {
+  const title = $('#mtitle').value.trim(), abs = $('#mabs').value.trim(), kw = $('#mkw').value.trim();
+  if (title.length + abs.length < 40) { toast('Escribe al menos el título y el resumen.'); return; }
+  const btn = $('#mrun'), prog = $('#mprog'), pt = $('#mprogt');
+  btn.disabled = true; prog.hidden = false;
+  store.set('mdraft-v1', { title, abs, kw });
+  try {
+    const sel = 'id,title,publication_year,primary_location,primary_topic,relevance_score,doi';
+    const qs = [(title + '. ' + abs).slice(0, 1480), (title + '. ' + (kw || abs.slice(-700))).slice(0, 1480)];
+    let hits = [];
+    for (let i = 0; i < qs.length; i++) {
+      pt.textContent = `Buscando artículos parecidos (${i + 1} de ${qs.length})…`;
+      const d = await oaGet({ 'search.semantic': qs[i], filter: 'publication_year:2019-2026,type:article|review', per_page: 50, select: sel });
+      hits.push(...d.results); await sleep(1200);
+    }
+    const seen = new Map(); for (const h of hits) if (!seen.has(h.id) || (h.relevance_score || 0) > (seen.get(h.id).relevance_score || 0)) seen.set(h.id, h);
+    hits = [...seen.values()].sort((a, b) => (b.relevance_score || 0) - (a.relevance_score || 0));
+    const tc = new Map();
+    for (const h of hits.slice(0, 60)) { const t = h.primary_topic; if (t) { const e = tc.get(t.id) || { id: t.id, name: t.display_name, n: 0 }; e.n++; tc.set(t.id, e); } }
+    const tops = [...tc.values()].sort((a, b) => b.n - a.n).filter((t, i) => i === 0 || t.n >= 3).slice(0, 3);
+    pt.textContent = 'Midiendo cuánto publica cada revista sobre tu tema…';
+    const g = tops.length ? (await oaGet({ filter: 'primary_topic.id:' + tops.map(t => sid(t.id)).join('|') + ',publication_year:2021-2026,type:article|review', group_by: 'primary_location.source.id', per_page: 200 })).group_by : [];
+    const gc = Object.fromEntries(g.map(x => [sid(x.key), x.count]));
+    const sem = {}, sims = {};
+    hits.forEach((h, k) => {
+      const s = sid(((h.primary_location || {}).source || {}).id); if (!s || !S.bySrc[s]) return;
+      sem[s] = (sem[s] || 0) + 1 / (1 + k / 15);
+      (sims[s] = sims[s] || []).push({ t: h.title, y: h.publication_year, doi: h.doi });
+    });
+    const cand = Object.values(S.bySrc).map(x => {
+      const s = x.oa.oa, t = gc[s] || 0, se = sem[s] || 0;
+      if (!t && !se) return null;
+      const tot = Object.entries(x.oa.yr).filter(([y]) => y >= '2021').reduce((a, [, v]) => a + v, 0) || 1;
+      return { x, s, t, se, share: Math.min(t / tot, 1) };
+    }).filter(Boolean);
+    if (!cand.length) throw new Error('No he encontrado revistas de tu lista que publiquen sobre este tema. Revisa que el resumen esté en inglés.');
+    const ms = Math.max(...cand.map(c => c.se)) || 1, mt = Math.max(...cand.map(c => Math.log1p(c.t))) || 1;
+    for (const c of cand) c.fit = 0.45 * c.se / ms + 0.35 * Math.min(c.share / 0.15, 1) + 0.20 * Math.log1p(c.t) / mt;
+    cand.sort((a, b) => b.fit - a.fit);
+    const top = cand.slice(0, 40);
+    const jifs = top.map(c => c.x.j && c.x.j.jif).filter(v => v > 0).sort((a, b) => a - b);
+    const med = jifs.length ? jifs[Math.floor(jifs.length / 2)] : null;
+    const topicName = tops.length ? tops[0].name : '';
+    const rows = top.map(c => {
+      const jif = c.x.j && c.x.j.jif;
+      const amb = med && jif ? Math.max(0, Math.min(1, Math.log(jif / med) / Math.log(3))) : 0;
+      let score = c.fit * (1 - 0.3 * amb);
+      const n = (sims[c.s] || []).length;
+      let level = score >= 0.6 ? 'alta' : score >= 0.42 ? 'media' : 'baja';
+      if (!n && level === 'alta') level = 'media';
+      const why = [];
+      why.push(n ? `Ha publicado ${n} ${n === 1 ? 'artículo muy parecido' : 'artículos muy parecidos'} al tuyo desde 2019.` : 'No aparece entre los artículos más parecidos al tuyo: el tema le encaja, tu enfoque concreto menos.');
+      if (c.t) why.push(`${nf1.format(c.share * 100)}% de lo que publica es de tu tema (${tops.map(t => t.name).join(' / ')}): ${nf0.format(c.t)} artículos desde 2021.`);
+      if (amb > 0.5) why.push(`Su JIF (${nf1.format(jif)}) está muy por encima de la mediana de tus candidatas (${nf1.format(med)}): más competencia y más rechazo directo.`);
+      else if (med && jif && jif < med * 0.7) why.push(`JIF por debajo de la mediana de tus candidatas (${nf1.format(med)}): buena opción de respaldo.`);
+      if (c.x.isOA && c.x.apc.usd) why.push(`Open access con APC de ${c.x.apc.label}.`);
+      return { key: c.x.key, fit: c.fit, chance: score, level, why, sims: (sims[c.s] || []).slice(0, 5) };
+    });
+    S.match = { when: new Date().toISOString(), title, topic: topicName, topics: tops.map(t => ({ name: t.name, n: t.n })), nhits: hits.length, rows };
+    store.set('match-v1', S.match);
+    S.mfilter = 'all';
+    renderMatch();
+  } catch (e) {
+    $('#mout').innerHTML = `<div class="panel"><h2>No se ha podido completar la búsqueda</h2><p>${esc(e.message)}</p></div>`;
+  } finally { btn.disabled = false; prog.hidden = true; }
+}
+function renderMatch() {
+  const m = S.match, out = $('#mout');
+  if (!m) { out.innerHTML = `<div class="panel empty">Aquí verás las revistas ordenadas por encaje con tu manuscrito, con el semáforo y el porqué de cada una.</div>`; return; }
+  const f = S.mfilter || 'all';
+  const rows = m.rows.filter(r => { const x = S.list.find(y => y.key === r.key); if (!x) return false; if (f === 'q12') return x.j && (x.j.bestQ === 'Q1' || x.j.bestQ === 'Q2'); if (f === 'alta') return r.level === 'alta'; return true; });
+  const seg = (v, l) => `<button type="button" data-mf="${v}" aria-pressed="${f === v}">${l}</button>`;
+  out.innerHTML = `<div class="topicline"><span class="lbl">Tu tema según OpenAlex</span>${m.topics.map(t => `<span class="tag">${esc(t.name)}</span>`).join('')}</div>
+  <p class="disclaimer">El semáforo mide el <strong>encaje temático</strong> y la competencia por el JIF; no conoce tasas de aceptación reales, que las revistas no publican. Úsalo para decidir el orden de envío, junto a tu criterio. Búsqueda del ${new Date(m.when).toLocaleDateString('es-ES')} sobre ${m.nhits} artículos parecidos.</p>
+  <div class="resbar"><span>${rows.length} revistas</span><div class="msegs">${seg('all', 'Todas')}${seg('q12', 'Solo Q1–Q2')}${seg('alta', 'Solo encaje alto')}</div></div>
+  <div class="mres">${rows.map((r, i) => { const x = S.list.find(y => y.key === r.key), on = S.cmp.includes(x.key); return `<article class="mcard">
+    <span class="rank">${i + 1}</span>
+    <div class="mtop"><div><a class="r-name" href="#${x.hash}">${esc(x.name)}</a><div class="r-meta">${esc(x.publisher)}</div></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${light(r.level)}<span class="fitbar" title="Encaje temático"><span><i style="width:${Math.round(r.fit * 100)}%"></i></span>${Math.round(r.fit * 100)}%</span></div></div>
+    <div class="mfacts"><span>Cuartil ${x.j ? qchip(x.j.bestQ) : '—'}</span><span>JIF <b>${fmtJif(x)}</b></span><span>APC <b>${esc(x.apc.label)}</b></span><span>Art. 2025 <b>${x.vol ? nf0.format(x.vol) : '—'}</b></span><button class="btn small cmp" type="button" data-k="${esc(x.key)}" aria-pressed="${on}">${on ? '✓ En comparador' : '+ Comparar'}</button></div>
+    <ul class="why">${r.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
+    ${r.sims.length ? `<details class="sim"><summary>Ver ${r.sims.length === 1 ? 'el artículo parecido' : 'los artículos parecidos'} que ya publicó</summary><ul>${r.sims.map(s => `<li>${s.doi ? `<a href="${esc(s.doi)}" target="_blank" rel="noopener">${esc(s.t)}</a>` : esc(s.t)} (${s.y})</li>`).join('')}</ul></details>` : ''}
+  </article>`; }).join('') || '<div class="panel empty">Ninguna revista cumple este filtro.</div>'}</div>`;
+}
+async function readDocx(file) {
+  if (!window.JSZip) { toast('No se ha podido cargar el lector de Word. Pega el texto a mano.'); return; }
+  const zip = await JSZip.loadAsync(file);
+  const xml = await zip.file('word/document.xml').async('string');
+  const paras = [...xml.matchAll(/<w:p[ >][\s\S]*?<\/w:p>/g)].map(m => [...m[0].matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map(t => t[1]).join(''))
+    .map(t => t.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").trim()).filter(Boolean);
+  const title = paras[0] || '';
+  let abs = '', kw = '';
+  const ai = paras.findIndex(p => /^(abstract|resumen|summary)\b/i.test(p));
+  if (ai >= 0) {
+    const inline = paras[ai].replace(/^(abstract|resumen|summary)\s*[:.\-–]?\s*/i, '');
+    if (inline.length > 80) abs = inline;
+    else { const parts = []; for (let k = ai + 1; k < paras.length && !/^(key ?words|palabras clave|1\.?\s*introduc|introduc)/i.test(paras[k]); k++) parts.push(paras[k]); abs = parts.join(' '); }
+  }
+  const ki = paras.find(p => /^(key ?words|palabras clave)/i.test(p));
+  if (ki) kw = ki.replace(/^(key ?words|palabras clave)\s*[:.\-–]?\s*/i, '');
+  $('#mtitle').value = title; $('#mabs').value = abs.slice(0, 4000); $('#mkw').value = kw;
+  toast(abs ? 'Manuscrito leído. Revisa el título y el resumen antes de buscar.' : 'He leído el título, pero no encuentro el resumen. Pégalo a mano.');
+}
+
+/* ---------- Datos JCR ---------- */
+function renderDatos() {
+  const el = $('#jstat'), J = S.jcr;
+  if (!J) { el.innerHTML = '<p class="note">Aún no hay datos cargados.</p>'; return; }
+  const n = Object.keys(J.journals).length;
+  el.innerHTML = `<p><strong>${nf0.format(n)} revistas</strong> cargadas el ${new Date(J.updated).toLocaleDateString('es-ES')}.</p>
+  <table class="cats-t"><tbody>${J.files.map(f => `<tr><td>${esc(cap(f.cat || f.name))}</td><td class="mono">${f.rows} · JCR ${esc(f.year)}</td></tr>`).join('')}</tbody></table>
+  <div style="margin-top:12px"><button class="btn small" type="button" id="jdel">Borrar mis datos JCR de este navegador</button></div>
+  <div id="jconfirm" hidden style="margin-top:10px" class="banner"><p>¿Seguro? Tendrás que volver a cargar los CSV.</p><span style="display:flex;gap:8px"><button class="btn small" type="button" id="jno">Cancelar</button><button class="btn small primary" type="button" id="jyes">Sí, borrar</button></span></div>`;
+}
+async function handleJcrFiles(files) {
+  const texts = []; for (const f of files) if (/\.csv$/i.test(f.name)) texts.push({ name: f.name, text: await f.text() });
+  if (!texts.length) { toast('Elige ficheros .csv exportados desde JCR.'); return; }
+  const r = importJCR(texts);
+  renderDatos();
+  toast(r.bad ? `${r.added} filas leídas. ${r.bad} fichero(s) no parecen exportaciones de JCR.` : `Listo: ${r.added} filas leídas de ${texts.length} fichero(s).`);
+}
+
+/* ---------- Router y eventos ---------- */
+function route() {
+  const h = (location.hash || '#buscar').slice(1);
+  const v = h.startsWith('ficha-') ? 'ficha' : (['buscar', 'match', 'comparar', 'datos'].includes(h) ? h : 'buscar');
+  $$('main > section').forEach(s => s.hidden = s.id !== 'v-' + v);
+  $$('.tab').forEach(t => t.toggleAttribute('aria-current', t.dataset.v === v) || (t.dataset.v === v && t.setAttribute('aria-current', 'page')));
+  $$('.tab').forEach(t => { if (t.dataset.v === v) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
+  if (v === 'buscar') renderList(false);
+  if (v === 'ficha') renderFicha(S.byHash[h]);
+  if (v === 'comparar') renderCompare();
+  if (v === 'match') renderMatch();
+  if (v === 'datos') renderDatos();
+  if (v !== 'buscar') window.scrollTo(0, 0);
+}
+document.addEventListener('click', e => {
+  const c = e.target.closest('.cmp'); if (c) { toggleCmp(c.dataset.k); return; }
+  if (e.target.id === 'moreBtn') { S.shown += 60; renderList(false); return; }
+  if (e.target.id === 'cmpClear') { S.cmp = []; store.set('cmp-v1', S.cmp); updCount(); renderCompare(); return; }
+  if (e.target.id === 'jdel') { $('#jconfirm').hidden = false; return; }
+  if (e.target.id === 'jno') { $('#jconfirm').hidden = true; return; }
+  if (e.target.id === 'jyes') { S.jcr = null; store.del('jcr-v1'); build(); renderDatos(); toast('Datos JCR borrados.'); return; }
+  const mf = e.target.closest('[data-mf]'); if (mf) { S.mfilter = mf.dataset.mf; renderMatch(); }
+});
+['fq', 'fcat', 'facc', 'fapc', 'fsort', 'funk'].forEach(id => $('#' + id).addEventListener('input', () => renderList(true)));
+$$('#fquart input').forEach(i => i.addEventListener('change', () => renderList(true)));
+$('#mrun').addEventListener('click', runMatch);
+$('#mfile').addEventListener('change', e => e.target.files[0] && readDocx(e.target.files[0]));
+$('#jfile').addEventListener('change', e => handleJcrFiles([...e.target.files]));
+for (const [d, fn] of [['#drop', fs => fs[0] && readDocx(fs[0])], ['#jdrop', fs => handleJcrFiles(fs)]]) {
+  const el = $(d);
+  el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('over'); });
+  el.addEventListener('dragleave', () => el.classList.remove('over'));
+  el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('over'); fn([...e.dataTransfer.files]); });
+}
+['mtitle', 'mabs', 'mkw'].forEach(id => $('#' + id).addEventListener('input', () => store.set('mdraft-v1', { title: $('#mtitle').value, abs: $('#mabs').value, kw: $('#mkw').value })));
+window.addEventListener('hashchange', route);
+
+(async function init() {
+  const dr = store.get('mdraft-v1', null);
+  if (dr) { $('#mtitle').value = dr.title || ''; $('#mabs').value = dr.abs || ''; $('#mkw').value = dr.kw || ''; }
+  loadFilters(); updCount();
+  $('#list').innerHTML = '<div class="empty">Cargando revistas…</div>';
+  try { S.pub = await (await fetch('data/revistas.json')).json(); }
+  catch (e) { $('#list').innerHTML = '<div class="empty">No se ha podido cargar la lista de revistas. Recarga la página.</div>'; }
+  build(); route();
+})();
+</script>
+</body>
+</html>
