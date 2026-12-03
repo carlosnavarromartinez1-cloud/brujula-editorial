@@ -188,7 +188,8 @@ dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .light[data-l="media"]{background:var(--warn-soft);color:var(--warn)}
 .light[data-l="baja"]{background:var(--bad-soft);color:var(--bad)}
 .fitbar{display:flex;align-items:center;gap:8px;font:500 13px var(--f-mono)}
-.fitbar span{display:block;width:84px;height:6px;background:var(--sunk);border-radius:3px;overflow:hidden}
+.fitbar span:not(.lbl){display:block;width:84px;height:6px;background:var(--sunk);border-radius:3px;overflow:hidden}
+.fitbar .lbl{font-size:10px}
 .fitbar i{display:block;height:100%;background:var(--bar);border-radius:3px}
 .disclaimer{font-size:13px;color:var(--muted);background:var(--sunk);border-radius:var(--r);padding:10px 14px;margin:0 0 12px}
 .msegs{display:flex;gap:4px;flex-wrap:wrap}
@@ -727,11 +728,11 @@ function renderMatch() {
   const rows = m.rows.filter(r => { const x = S.list.find(y => y.key === r.key); if (!x) return false; if (f === 'q12') return x.j && (x.j.bestQ === 'Q1' || x.j.bestQ === 'Q2'); if (f === 'alta') return r.level === 'alta'; return true; });
   const seg = (v, l) => `<button type="button" data-mf="${v}" aria-pressed="${f === v}">${l}</button>`;
   out.innerHTML = `<div class="topicline"><span class="lbl">Tu tema según OpenAlex</span>${m.topics.map(t => `<span class="tag">${esc(t.name)}</span>`).join('')}</div>
-  <p class="disclaimer">El semáforo mide el <strong>encaje temático</strong> y la competencia por el JIF; no conoce tasas de aceptación reales, que las revistas no publican. Úsalo para decidir el orden de envío, junto a tu criterio. Búsqueda del ${new Date(m.when).toLocaleDateString('es-ES')} sobre ${m.nhits} artículos parecidos.</p>
+  <p class="disclaimer"><strong>Tema</strong> es cuánto se parece tu trabajo a lo que publica la revista. El <strong>semáforo</strong> combina ese encaje con la competencia que supone su JIF, por eso una revista de JIF muy alto puede bajar a medio. No conoce tasas de aceptación reales, que las revistas no publican. Úsalo para decidir el orden de envío, junto a tu criterio. Búsqueda del ${new Date(m.when).toLocaleDateString('es-ES')} sobre ${m.nhits} artículos parecidos.</p>
   <div class="resbar"><span>${rows.length} revistas</span><div class="msegs">${seg('all', 'Todas')}${seg('q12', 'Solo Q1–Q2')}${seg('alta', 'Solo encaje alto')}</div></div>
   <div class="mres">${rows.map((r, i) => { const x = S.list.find(y => y.key === r.key), on = S.cmp.includes(x.key); return `<article class="mcard">
     <span class="rank">${i + 1}</span>
-    <div class="mtop"><div><a class="r-name" href="#${x.hash}">${esc(x.name)}</a><div class="r-meta">${esc(x.publisher)}</div></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${light(r.level)}<span class="fitbar" title="Encaje temático"><span><i style="width:${Math.round(r.fit * 100)}%"></i></span>${Math.round(r.fit * 100)}%</span></div></div>
+    <div class="mtop"><div><a class="r-name" href="#${x.hash}">${esc(x.name)}</a><div class="r-meta">${esc(x.publisher)}</div></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${light(r.level)}<span class="fitbar" title="Cuánto se parece tu trabajo a lo que publica"><span class="lbl">Tema</span><span><i style="width:${Math.round(r.fit * 100)}%"></i></span>${Math.round(r.fit * 100)}%</span></div></div>
     <div class="mfacts"><span>Cuartil ${x.j ? qchip(x.j.bestQ) : '—'}</span><span>JIF <b>${fmtJif(x)}</b></span><span>APC <b>${esc(x.apc.label)}</b></span><span>Art. 2025 <b>${x.vol ? nf0.format(x.vol) : '—'}</b></span><button class="btn small cmp" type="button" data-k="${esc(x.key)}" aria-pressed="${on}">${on ? '✓ En comparador' : '+ Comparar'}</button></div>
     <ul class="why">${r.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
     ${r.sims.length ? `<details class="sim"><summary>Ver ${r.sims.length === 1 ? 'el artículo parecido' : 'los artículos parecidos'} que ya publicó</summary><ul>${r.sims.map(s => `<li>${s.doi ? `<a href="${esc(s.doi)}" target="_blank" rel="noopener">${esc(s.t)}</a>` : esc(s.t)} (${s.y})</li>`).join('')}</ul></details>` : ''}
