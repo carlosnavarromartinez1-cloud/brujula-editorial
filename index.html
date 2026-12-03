@@ -283,6 +283,35 @@ dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
   .reqgrid{grid-template-columns:minmax(0,1fr)}
 }
 
+/* Radar y vigilancia */
+.si-f{grid-template-columns:minmax(0,1fr)}
+.msegs.wrap{flex-wrap:wrap}
+.silist{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.sicard{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:16px;padding:14px 16px;border-top:1px solid var(--line);align-items:start}
+.sicard:first-child{border-top:0}
+.si-desc{margin:6px 0 0;font-size:13px;color:var(--muted);max-width:76ch}
+.si-dl{text-align:right;display:flex;flex-direction:column;gap:2px}
+.si-dl b{font:600 15px var(--f-mono);font-variant-numeric:tabular-nums}
+.si-dl small{font-size:12px;color:var(--muted)}
+.si-dl[data-u="bad"] b{color:var(--bad)}
+.si-dl[data-u="warn"] b{color:var(--warn)}
+.si-dl[data-u="ok"] b{color:var(--good)}
+.vigform{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}
+.vigform .field{flex:1;min-width:200px}
+.newlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;font-size:14px}
+.newlist li{display:flex;flex-direction:column;gap:2px}
+.newlist a{font-weight:500;text-decoration:none}
+.newlist a:hover{text-decoration:underline}
+.newlist .r-meta{font-size:12px}
+.gaps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.gaps li{border-left:3px solid var(--accent);padding-left:12px}
+.gaps b{display:block;font:600 15px var(--f-display);margin-bottom:3px}
+.gaps span{font-size:13px;color:var(--muted)}
+@media (max-width: 720px){
+  .sicard{grid-template-columns:minmax(0,1fr)}
+  .si-dl{text-align:left;flex-direction:row;gap:8px;align-items:baseline}
+}
+
 /* Datos */
 .steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:8px;font-size:14px;z-index:50;max-width:calc(100% - 32px)}
@@ -324,6 +353,8 @@ dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
       <a class="tab" href="#buscar" data-v="buscar">Buscar</a>
       <a class="tab" href="#match" data-v="match">Journal Match</a>
       <a class="tab" href="#proyectos" data-v="proyectos">Proyectos <span class="count" id="prjCount" data-n="0">0</span></a>
+      <a class="tab" href="#especiales" data-v="especiales">Special issues</a>
+      <a class="tab" href="#vigilancia" data-v="vigilancia">Vigilancia</a>
       <a class="tab" href="#comparar" data-v="comparar">Comparar <span class="count" id="cmpCount" data-n="0">0</span></a>
       <a class="tab" href="#datos" data-v="datos">Mis datos JCR</a>
     </nav>
@@ -397,6 +428,10 @@ dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
   <!-- PROYECTOS -->
   <section id="v-proyectos" hidden></section>
   <section id="v-proyecto" hidden></section>
+
+  <!-- RADAR Y VIGILANCIA -->
+  <section id="v-especiales" hidden></section>
+  <section id="v-vigilancia" hidden></section>
 
   <!-- COMPARAR -->
   <section id="v-comparar" hidden></section>
@@ -1393,10 +1428,168 @@ async function importBackup(file) {
   toast(`Copia restaurada: ${d.jcr ? Object.keys(d.jcr.journals).length + ' revistas JCR, ' : ''}${added} proyectos nuevos.`);
 }
 
+/* ---------- Radar de special issues ---------- */
+const TOPICPACKS = [
+  { id: 'mama', label: 'Cáncer de mama', re: /breast|mama/i, q: 'breast cancer exercise' },
+  { id: 'onco-ej', label: 'Ejercicio y cáncer', re: /(cancer|oncolog|tumou?r|chemo|survivor|prehabilit)/i, and: /(exercise|physical activity|prehabilit|rehabilit|training|fitness|physiother|lifestyle|survivorship)/i, q: 'exercise cancer' },
+  { id: 'onco', label: 'Oncología y cuidados', re: /(cancer|oncolog|tumou?r|chemo|palliat|metasta)/i, q: 'cancer survivorship' },
+  { id: 'af', label: 'Actividad física y salud', re: /(physical activity|exercise|sedentary|fitness|training)/i, q: 'physical activity intervention' },
+  { id: 'deporte', label: 'Deporte y rendimiento', re: /(sport|athlet|football|soccer|performance analysis|strength|conditioning)/i, q: 'sport performance' },
+  { id: 'rehab', label: 'Rehabilitación y fisioterapia', re: /(rehabilit|physiother|physical therap|musculoskelet|injur|lymphedema|recovery)/i, q: 'rehabilitation exercise' },
+  { id: 'cdv', label: 'Calidad de vida y fatiga', re: /(quality of life|fatigue|wellbeing|well-being|psychosocial|depress|anxiet)/i, q: 'cancer-related fatigue' }
+];
+const daysTo = iso => Math.ceil((new Date(iso + 'T00:00:00') - new Date(new Date().toDateString())) / 864e5);
+function siRelevance(it) {
+  const t = it.title + ' ' + (it.desc || '') + ' ' + it.journal;
+  return TOPICPACKS.filter(p => p.re.test(t) && (!p.and || p.and.test(t))).map(p => p.id);
+}
+async function loadSI() {
+  if (S.si) return S.si;
+  try { S.si = await (await fetch('data/special_issues.json')).json(); } catch (e) { S.si = { items: [], updated: null, err: 1 }; }
+  for (const it of S.si.items) it.packs = siRelevance(it);
+  return S.si;
+}
+function renderSI() {
+  const el = $('#v-especiales');
+  const head = `<div class="view-head"><div><h1>Special issues abiertos</h1><p>Convocatorias con plazo abierto en revistas de tus temas. Se recogen de las editoriales que las publican en abierto (BioMed Central, SpringerOpen y Springer Nature).</p></div></div>`;
+  if (!S.si) { el.innerHTML = head + '<div class="panel empty">Cargando convocatorias…</div>'; loadSI().then(renderSI); return; }
+  if (S.si.err) { el.innerHTML = head + '<div class="panel empty">No se ha podido cargar la lista. Recarga la página.</div>'; return; }
+  const f = S.sif || 'rel', q = (S.siq || '').toLowerCase();
+  let items = S.si.items.slice();
+  if (f === 'rel') items = items.filter(i => i.packs.length);
+  else if (f !== 'all') items = items.filter(i => i.packs.includes(f));
+  if (q) items = items.filter(i => (i.title + ' ' + i.journal + ' ' + (i.desc || '')).toLowerCase().includes(q));
+  const soon = items.filter(i => i.deadline && daysTo(i.deadline) <= 45).length;
+  const seg = (v, l, n) => `<button type="button" data-si="${v}" aria-pressed="${f === v}">${l}${n != null ? ` (${n})` : ''}</button>`;
+  const cnt = id => S.si.items.filter(i => i.packs.includes(id)).length;
+  el.innerHTML = head +
+  `<p class="disclaimer">Actualizado el ${S.si.updated ? new Date(S.si.updated).toLocaleDateString('es-ES') : '—'} · ${S.si.items.length} convocatorias abiertas. <strong>Faltan Elsevier, MDPI, Wiley, Taylor &amp; Francis y SAGE</strong>, que no permiten la recogida automática: para esas, usa el botón «Buscar special issues» de la ficha de cada revista. Comprueba siempre el plazo en la web de la revista antes de enviar.</p>
+  <div class="filters si-f"><label class="field"><span>Buscar</span><input type="search" id="siq" value="${esc(S.siq || '')}" placeholder="Tema, revista, palabra del título"></label></div>
+  <div class="resbar"><span>${items.length} convocatorias${soon ? ` · ${soon} con plazo en menos de 45 días` : ''}</span><div class="msegs wrap">${seg('rel', 'Mis temas')}${TOPICPACKS.map(p => seg(p.id, p.label, cnt(p.id))).join('')}${seg('all', 'Todas')}</div></div>
+  <div class="silist">${items.map(i => {
+    const d = i.deadline ? daysTo(i.deadline) : null;
+    const urg = d == null ? 'none' : d <= 21 ? 'bad' : d <= 60 ? 'warn' : 'ok';
+    const x = i.issn && S.list.find(y => y.issn === i.issn || y.eissn === i.issn);
+    return `<article class="sicard">
+      <div class="si-main"><a class="r-name" href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.title)}</a>
+        <div class="r-meta">${x ? `<a href="#${x.hash}">${esc(x.name)}</a>` : esc(i.journal)}${x && x.j ? ' · ' + qchip(x.j.bestQ) + ' JIF ' + fmtJif(x) : ''}${x ? ' · APC ' + esc(x.apc.label) : ''}</div>
+        ${i.desc ? `<p class="si-desc">${esc(i.desc)}</p>` : ''}
+        <div class="chips">${i.packs.map(p => `<span class="tag">${esc((TOPICPACKS.find(t => t.id === p) || {}).label)}</span>`).join('')}</div></div>
+      <div class="si-dl" data-u="${urg}">${i.deadline ? `<b>${new Date(i.deadline + 'T00:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}</b><small>${d < 0 ? 'cerrado' : d === 0 ? 'hoy' : 'en ' + d + ' días'}</small>` : `<b>${esc(i.status || 'Abierto')}</b><small>sin fecha publicada</small>`}</div>
+    </article>`; }).join('') || '<div class="panel empty">Ninguna convocatoria coincide. Prueba con «Todas» o cambia la búsqueda.</div>'}</div>`;
+}
+
+/* ---------- Vigilancia del campo y huecos ---------- */
+const VIG_KEY = 'vig-v1';
+async function oaWorks(params) { return oaGet(params); }
+async function runVigilancia(pack) {
+  const out = $('#vigout');
+  out.innerHTML = `<div class="panel"><p class="progress"><span class="spin"></span> Consultando OpenAlex…</p></div>`;
+  const q = pack.custom || pack.q;
+  try {
+    const sel = 'id,title,publication_date,primary_location,doi,cited_by_count,authorships,primary_topic';
+    const since = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10);
+    const base = `title_and_abstract.search:${q}`;
+    const cnt = async f => { try { return (await oaWorks({ filter: `${base},publication_year:2023-2025,type:article${f}`, per_page: 1, select: 'id' })).meta.count; } catch (e) { return null; } };
+    const [nAll, nRct, nEs, nRev] = await Promise.all([cnt(''), cnt(',title_and_abstract.search:randomized'), cnt(',authorships.institutions.country_code:ES'), cnt(',title_and_abstract.search:systematic review')]);
+    const [recent, byJournal, byYear, topTopics] = await Promise.all([
+      oaWorks({ filter: `${base},from_publication_date:${since},type:article|review`, sort: 'publication_date:desc', per_page: 25, select: sel }),
+      oaWorks({ filter: `${base},from_publication_date:2025-01-01`, group_by: 'primary_location.source.id', per_page: 200 }),
+      oaWorks({ filter: base, group_by: 'publication_year' }),
+      oaWorks({ filter: `${base},from_publication_date:2024-01-01`, group_by: 'primary_topic.id', per_page: 50 })
+    ]);
+    const years = Object.fromEntries(byYear.group_by.map(g => [g.key, g.count]));
+    const hot = byJournal.group_by.map(g => ({ id: sid(g.key), name: g.key_display_name, n: g.count })).filter(h => S.bySrc[h.id]).slice(0, 12);
+    const vig = { when: new Date().toISOString(), q, label: pack.label || q, years, hot, counts: { all: nAll, rct: nRct, es: nEs, rev: nRev }, topics: topTopics.group_by.slice(0, 8).map(g => ({ name: g.key_display_name, n: g.count })),
+      recent: recent.results.map(r => ({ t: r.title, d: r.publication_date, doi: r.doi, c: r.cited_by_count,
+        j: (((r.primary_location || {}).source) || {}).display_name || '', sid: sid((((r.primary_location || {}).source) || {}).id || ''),
+        a: (r.authorships || []).slice(0, 3).map(a => (a.author || {}).display_name).filter(Boolean) })) };
+    S.vig = vig; store.set(VIG_KEY, vig);
+    renderVigilancia();
+  } catch (e) {
+    out.innerHTML = `<div class="panel"><h2>No se ha podido consultar</h2><p>${esc(e.message)}</p></div>`;
+  }
+}
+function sparkline(years) {
+  const ks = Object.keys(years).map(Number).filter(y => y >= 2016 && y <= new Date().getFullYear()).sort();
+  if (ks.length < 3) return '';
+  const vals = ks.map(k => years[k] || 0), max = Math.max(...vals), W = 560, H = 120, pl = 34, pb = 20, pt = 10;
+  const x = i => pl + (W - pl - 4) * (i / (ks.length - 1)), y = v => pt + (H - pt - pb) * (1 - v / max);
+  const pts = vals.map((v, i) => `${x(i)},${y(v)}`).join(' ');
+  const area = `M${x(0)},${y(0)} L` + pts.replace(/ /g, ' L') + ` L${x(ks.length - 1)},${y(0)} Z`;
+  const last = vals.length - 1, prev = vals[last - 1] || 0, cur = vals[last];
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Artículos por año sobre el tema">
+    <line x1="${pl}" x2="${W}" y1="${y(max)}" y2="${y(max)}" stroke="var(--line)"/><text x="${pl - 6}" y="${y(max) + 4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="var(--f-mono)">${nf0.format(max)}</text>
+    <line x1="${pl}" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)"/><text x="${pl - 6}" y="${y(0) + 4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="var(--f-mono)">0</text>
+    <path d="${area}" fill="var(--bar)" opacity="0.14"/><polyline points="${pts}" fill="none" stroke="var(--bar)" stroke-width="2" stroke-linejoin="round"/>
+    ${vals.map((v, i) => `<g class="bar" data-tip="${ks[i]}: ${nf0.format(v)} artículos"><circle cx="${x(i)}" cy="${y(v)}" r="${i === last ? 5 : 3.5}" fill="${i === last ? 'var(--bar)' : 'var(--surface)'}" stroke="var(--bar)" stroke-width="2"/></g>`).join('')}
+    ${ks.map((k, i) => i % 2 === 0 || i === last ? `<text x="${x(i)}" y="${H - 5}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="var(--f-mono)">${k}</text>` : '').join('')}
+  </svg><div class="tip" hidden></div></div>
+  <p class="note">${ks[last]} va por ${nf0.format(cur)} artículos frente a ${nf0.format(prev)} en ${ks[last - 1]}. El año en curso siempre está incompleto. Fuente: OpenAlex.</p>`;
+}
+function renderVigilancia() {
+  const el = $('#v-vigilancia'), v = S.vig;
+  const cur = S.vigPack || 'onco-ej';
+  const packs = TOPICPACKS.map(p => `<button type="button" data-vig="${p.id}" aria-pressed="${cur === p.id}">${esc(p.label)}</button>`).join('');
+  el.innerHTML = `<div class="view-head"><div><h1>Vigilancia de tu campo</h1><p>Qué se está publicando ahora sobre tus temas, en qué revistas de tu lista y qué preguntas quedan abiertas.</p></div></div>
+  <div class="panel"><div class="phead"><h2>Tema</h2><div class="msegs wrap">${packs}</div></div>
+    <form class="vigform" onsubmit="return false"><label class="field"><span>O escribe tu propia búsqueda (en inglés)</span><input type="text" id="vigq" value="${esc(S.vigCustom || '')}" placeholder="p. ej. resistance training breast cancer lymphedema"></label><button class="btn primary" type="button" id="vigrun">Consultar</button></form>
+  </div>
+  <div id="vigout">${v ? vigHTML(v) : '<div class="panel empty">Elige un tema o escribe tu búsqueda y pulsa Consultar.</div>'}</div>`;
+  const ch = $('.chart', el); if (ch) hookTips(ch);
+}
+function vigHTML(v) {
+  const gaps = gapQuestions(v);
+  return `<p class="disclaimer">Búsqueda «${esc(v.q)}» del ${new Date(v.when).toLocaleDateString('es-ES')}. Los recuentos son de OpenAlex, que indexa casi todo lo publicado con DOI.</p>
+  <div class="grid2">
+    <div style="display:flex;flex-direction:column;gap:18px;min-width:0">
+      <div class="panel"><h2>Cómo evoluciona el tema</h2>${sparkline(v.years)}</div>
+      <div class="panel"><h2>Revistas de tu lista que más publican sobre esto</h2>
+        ${v.hot.length ? `<ul class="topics">${v.hot.map(h => { const x = S.bySrc[h.id]; const max = v.hot[0].n; return `<li><span><a href="#${x.hash}">${esc(x.name)}</a> ${x.j ? qchip(x.j.bestQ) : ''}</span><span class="n mono">${nf0.format(h.n)}</span><span class="tb"><i style="width:${(h.n / max * 100).toFixed(1)}%"></i></span></li>`; }).join('')}</ul>
+        <p class="note">Artículos publicados desde 2025. Aquí está "caliente" el tema ahora mismo.</p>` : '<p class="note">Ninguna revista de tu lista destaca en este tema.</p>'}</div>
+      <div class="panel"><h2>Huecos de investigación</h2>
+        <ul class="gaps">${gaps.map(g => `<li><b>${esc(g.q)}</b><span>${esc(g.why)}</span></li>`).join('')}</ul>
+        <p class="note">Salen de comparar los subtemas con menos volumen y más crecimiento. Son pistas para diseñar un estudio, no una revisión sistemática.</p></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:18px;min-width:0">
+      <div class="panel"><h2>Lo último publicado</h2>
+        <ul class="newlist">${v.recent.map(r => { const x = S.bySrc[r.sid]; return `<li><a href="${esc(r.doi || '#')}" ${r.doi ? 'target="_blank" rel="noopener"' : ''}>${esc(r.t)}</a>
+          <span class="r-meta">${new Date(r.d + 'T00:00:00').toLocaleDateString('es-ES')} · ${x ? `<a href="#${x.hash}">${esc(x.name)}</a>${x.j ? ' ' + qchip(x.j.bestQ) : ''}` : esc(r.j || 'Repositorio o preprint')}${r.a.length ? ' · ' + esc(r.a.join(', ')) : ''}</span></li>`; }).join('')}</ul>
+        <p class="note">Últimos 120 días, lo más reciente primero.</p></div>
+      <div class="panel"><h2>Subtemas con más actividad</h2>
+        <ul class="topics">${v.topics.map(t => `<li><span>${esc(t.name)}</span><span class="n mono">${nf0.format(t.n)}</span><span class="tb"><i style="width:${(t.n / v.topics[0].n * 100).toFixed(1)}%"></i></span></li>`).join('')}</ul>
+        <p class="note">Clasificación de OpenAlex (en inglés), artículos desde 2024.</p></div>
+    </div>
+  </div>`;
+}
+function gapQuestions(v) {
+  const ks = Object.keys(v.years).map(Number).filter(y => y >= 2019).sort();
+  const last = ks[ks.length - 2], first = ks[0];
+  const growth = v.years[last] && v.years[first] ? v.years[last] / v.years[first] : 1;
+  const out = [];
+  const small = v.topics.slice().sort((a, b) => a.n - b.n).slice(0, 3);
+  for (const t of small) out.push({ q: `¿Qué falta por responder en «${t.name}»?`, why: `Solo ${nf0.format(t.n)} artículos desde 2024 dentro de este tema, frente a ${nf0.format(v.topics[0].n)} del subtema dominante. Poca competencia y hueco real.` });
+  const c = v.counts || {};
+  if (c.all) {
+    const r = c.rct / c.all, e = c.es / c.all;
+    out.unshift({ q: r < 0.25 ? 'Faltan ensayos aleatorizados' : 'Hay bastantes ensayos: busca la pregunta que no responden', why: `De ${nf0.format(c.all)} artículos de 2023 a 2025, ${nf0.format(c.rct)} (${nf1.format(r * 100)}%) mencionan un diseño aleatorizado${c.rev != null ? ` y ${nf0.format(c.rev)} son revisiones sistemáticas` : ''}. ${r < 0.25 ? 'Un ensayo bien diseñado destaca frente a tanto estudio observacional.' : 'Con tantos ensayos, aporta más una pregunta concreta: dosis, adherencia a largo plazo o subgrupos.'}` });
+    out.push({ q: e < 0.05 ? 'Poca investigación desde España' : 'España ya publica bastante sobre esto', why: `${nf0.format(c.es)} artículos (${nf1.format(e * 100)}%) tienen al menos un autor en una institución española. ${e < 0.05 ? 'Replicar en población española es un argumento fuerte en la carta de presentación.' : 'Para diferenciarte, colabora con otros países o usa una población poco estudiada.'}` });
+  }
+  if (growth > 1.3) out.push({ q: 'Tema en expansión', why: `Se publica ×${nf1.format(growth)} más que en ${first}. Las revistas buscan trabajos así, pero la competencia también crece: conviene enviarlo pronto.` });
+  return out.slice(0, 6);
+}
+function hookTips(ch) {
+  const tip = $('.tip', ch);
+  $$('.bar', ch).forEach(b => {
+    b.addEventListener('pointerenter', () => { tip.textContent = b.dataset.tip; tip.hidden = false; const r = ch.getBoundingClientRect(), t = b.getBoundingClientRect(); tip.style.left = (t.left - r.left + t.width / 2) + 'px'; tip.style.top = (t.top - r.top) + 'px'; });
+    b.addEventListener('pointerleave', () => tip.hidden = true);
+  });
+}
+
 /* ---------- Router y eventos ---------- */
 function route() {
   const h = (location.hash || '#buscar').slice(1);
-  const v = h.startsWith('ficha-') ? 'ficha' : h.startsWith('proyecto-') ? 'proyecto' : (['buscar', 'match', 'proyectos', 'comparar', 'datos'].includes(h) ? h : 'buscar');
+  const v = h.startsWith('ficha-') ? 'ficha' : h.startsWith('proyecto-') ? 'proyecto' : (['buscar', 'match', 'proyectos', 'especiales', 'vigilancia', 'comparar', 'datos'].includes(h) ? h : 'buscar');
   $$('main > section').forEach(s => s.hidden = s.id !== 'v-' + v);
   const tv = v === 'proyecto' ? 'proyectos' : v;
   $$('.tab').forEach(t => { if (t.dataset.v === tv) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
@@ -1406,6 +1599,8 @@ function route() {
   if (v === 'match') renderMatch();
   if (v === 'datos') renderDatos();
   if (v === 'proyectos') renderProjects();
+  if (v === 'especiales') renderSI();
+  if (v === 'vigilancia') renderVigilancia();
   if (v === 'proyecto') renderProject(S.projects.find(q => q.id === h.slice(9)));
   if (v !== 'buscar') window.scrollTo(0, 0);
 }
@@ -1419,6 +1614,9 @@ document.addEventListener('click', e => {
   if (e.target.id === 'bkExport') { exportBackup(); return; }
   if (e.target.id === 'saveProject') { saveMatchAsProject(); return; }
   if (projectClick(e)) return;
+  const si = e.target.closest('[data-si]'); if (si) { S.sif = si.dataset.si; renderSI(); return; }
+  const vg = e.target.closest('[data-vig]'); if (vg) { S.vigPack = vg.dataset.vig; S.vigCustom = ''; renderVigilancia(); runVigilancia(TOPICPACKS.find(t => t.id === vg.dataset.vig)); return; }
+  if (e.target.id === 'vigrun') { const q = $('#vigq').value.trim(); if (q.length < 4) { toast('Escribe al menos cuatro letras, en inglés.'); return; } S.vigCustom = q; runVigilancia({ custom: q, label: q }); return; }
   const mf = e.target.closest('[data-mf]'); if (mf) { S.mfilter = mf.dataset.mf; renderMatch(); return; }
   const ms = e.target.closest('[data-ms]'); if (ms) { S.msort = ms.dataset.ms; renderMatch(); return; }
   const ov = e.target.closest('[data-ov]'); if (ov) { const x = S.list.find(y => y.key === ov.dataset.ov); const v = $('#ov-' + CSS.escape(x.hash)).value; if (!v) { toast('Escribe un porcentaje entre 1 y 99.'); return; } setOverride(x.key, v); renderFicha(x); toast('Guardado. Se usará ' + Math.round(v) + '% para esta revista.'); return; }
@@ -1431,6 +1629,7 @@ $('#mfile').addEventListener('change', e => e.target.files[0] && readDocx(e.targ
 $('#jfile').addEventListener('change', e => handleJcrFiles([...e.target.files]));
 $('#bkFile').addEventListener('change', e => { if (e.target.files[0]) importBackup(e.target.files[0]); e.target.value = ''; });
 document.addEventListener('change', projectChange);
+document.addEventListener('input', e => { if (e.target.id === 'siq') { S.siq = e.target.value; const c = e.target.selectionStart; renderSI(); const n = $('#siq'); if (n) { n.focus(); n.setSelectionRange(c, c); } } });
 document.addEventListener('input', projectInput);
 for (const [d, fn] of [['#drop', fs => fs[0] && readDocx(fs[0])], ['#jdrop', fs => handleJcrFiles(fs)]]) {
   const el = $(d);
@@ -1450,6 +1649,7 @@ window.addEventListener('hashchange', route);
   if (S.jcr) persistStorage().then(() => { if (location.hash === '#datos') renderDatos(); });
   updPrjCount();
   S.doc = store.get('doc-v1', null); renderDocPanel();
+  S.vig = store.get('vig-v1', null);
   $('#list').innerHTML = '<div class="empty">Cargando revistas…</div>';
   try { S.pub = await (await fetch('data/revistas.json')).json(); }
   catch (e) { $('#list').innerHTML = '<div class="empty">No se ha podido cargar la lista de revistas. Recarga la página.</div>'; }
