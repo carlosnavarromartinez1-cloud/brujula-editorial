@@ -1,0 +1,66 @@
+name: Actualizar special issues
+
+# Se ejecuta solo: todos los lunes a las 5:00 UTC (6:00 en España, 7:00 en verano).
+# También se puede lanzar a mano desde la pestaña Actions del repositorio.
+on:
+  schedule:
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: special-issues
+  cancel-in-progress: false
+
+jobs:
+  recolectar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Recoger convocatorias
+        run: python -I scripts/harvest_si.py data/special_issues.json
+
+      - name: Comprobar que el resultado es válido
+        run: |
+          python - <<'EOF'
+          import json, sys, datetime
+          d = json.load(open('data/special_issues.json', encoding='utf-8'))
+          n = len(d['items'])
+          print('convocatorias abiertas:', n)
+          if n < 150:
+              sys.exit('Solo %d convocatorias: parece que una fuente ha fallado. No se publica.' % n)
+          hoy = datetime.date.today().isoformat()
+          malas = [i for i in d['items'] if i['deadline'] and i['deadline'] < hoy]
+          if malas:
+              sys.exit('%d convocatorias con plazo pasado.' % len(malas))
+          sin_titulo = [i for i in d['items'] if not i.get('title') or not i.get('url')]
+          if sin_titulo:
+              sys.exit('%d convocatorias sin título o sin enlace.' % len(sin_titulo))
+          por_editorial = {}
+          for i in d['items']:
+              por_editorial[i['publisher']] = por_editorial.get(i['publisher'], 0) + 1
+          print('por editorial:', por_editorial)
+          if len(por_editorial) < 3:
+              sys.exit('Solo %d editoriales han respondido.' % len(por_editorial))
+          EOF
+
+      - name: Publicar si hay cambios
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git diff --quiet -- data/special_issues.json; then
+            echo 'Sin cambios.'
+          else
+            n=$(python -c "import json;print(len(json.load(open('data/special_issues.json',encoding='utf-8'))['items']))")
+            git add data/special_issues.json
+            git commit -m "Special issues: $n convocatorias abiertas ($(date -u +%Y-%m-%d))"
+            git push
+          fi
