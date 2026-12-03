@@ -196,6 +196,36 @@ dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .msegs button{font:500 13px var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:6px;padding:5px 10px;cursor:pointer}
 .msegs button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 
+/* Probabilidad */
+.pbox{display:flex;flex-direction:column;align-items:flex-end;text-align:right;min-width:120px}
+.pbox b{font:700 30px/1 var(--f-display);letter-spacing:-.02em;margin:3px 0 2px;font-variant-numeric:tabular-nums}
+.pbox small{color:var(--muted);font-size:12px}
+.accrow{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.big{font:700 30px/1 var(--f-display);letter-spacing:-.02em}
+.steps-t{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.steps-t td{padding:6px 0;border-top:1px solid var(--line);vertical-align:top}
+.steps-t td:last-child{text-align:right;padding-left:12px;white-space:nowrap}
+.steps-t tr:first-child td{border-top:0}
+.steps-t tr.tot td{border-top:1.5px solid var(--ink);font-weight:600;color:var(--ink)}
+.ovform{margin-top:12px}
+.ovin{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ovin input{width:90px}
+.mdoc{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dhead h2{font-size:16px}
+.ready{font:600 13px var(--f-body);padding:3px 10px;border-radius:12px}
+.ready[data-l="alta"]{background:var(--good-soft);color:var(--good)}
+.ready[data-l="media"]{background:var(--warn-soft);color:var(--warn)}
+.ready[data-l="baja"]{background:var(--bad-soft);color:var(--bad)}
+.dstats{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted)}
+.dstats b{color:var(--ink);font-family:var(--f-mono);font-weight:500}
+.checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.checks li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:8px;align-items:start}
+.checks li svg{margin-top:2px}
+.checks li[data-s="ok"]{color:var(--good)} .checks li[data-s="warn"]{color:var(--warn)} .checks li[data-s="bad"]{color:var(--bad)}
+.checks b{color:var(--ink);font-weight:600;display:block}
+.checks span{color:var(--muted);display:block;overflow-wrap:anywhere}
+
 /* Datos */
 .steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:8px;font-size:14px;z-index:50;max-width:calc(100% - 32px)}
@@ -219,6 +249,7 @@ dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .mcard{grid-template-columns:26px minmax(0,1fr)}
   .mtop,.mfacts,.why,.sim{grid-column:2/3}
+  .pbox{align-items:flex-start;text-align:left}
   .top .wrap{gap:6px}
   .tab{padding:6px 9px}
 }
@@ -270,7 +301,7 @@ dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
       </label>
       <label class="field"><span>APC máximo (USD)</span><input type="number" id="fapc" min="0" step="100" placeholder="Sin límite"></label>
       <label class="field"><span>Ordenar por</span>
-        <select id="fsort"><option value="jif">JIF (mayor a menor)</option><option value="h">Índice h</option><option value="vol">Artículos al año</option><option value="apc">APC (menor a mayor)</option><option value="name">Nombre</option></select>
+        <select id="fsort"><option value="jif">JIF (mayor a menor)</option><option value="h">Índice h</option><option value="acc">Aceptación estimada</option><option value="vol">Artículos al año</option><option value="apc">APC (menor a mayor)</option><option value="name">Nombre</option></select>
       </label>
     </form>
     <div class="resbar"><span id="resCount"></span><label class="check"><input type="checkbox" id="funk" checked> Incluir revistas con precio sin confirmar</label></div>
@@ -285,7 +316,7 @@ dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
     <div class="view-head">
       <div>
         <h1>Journal Match</h1>
-        <p>Pega el título y el resumen de tu manuscrito, o arrastra el .docx. Busca lo más parecido publicado desde 2019 y ordena las revistas por encaje.</p>
+        <p>Arrastra el .docx de tu manuscrito (o pega título y resumen). Analiza el documento, busca lo más parecido publicado desde 2019 y calcula en qué revistas tiene más probabilidad de entrar.</p>
       </div>
     </div>
     <div class="mgrid">
@@ -298,6 +329,7 @@ dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
           <button class="btn primary" id="mrun" type="button">Buscar revistas</button>
           <span class="progress" id="mprog" hidden><span class="spin"></span><span id="mprogt"></span></span>
         </div>
+        <div id="mdoc" class="mdoc" hidden></div>
         <p class="note">El título, el resumen y las palabras clave se envían a OpenAlex como una búsqueda. El texto completo del manuscrito no sale de tu ordenador y no se guarda en ningún servidor.</p>
       </form>
       <div id="mout"></div>
@@ -344,6 +376,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const nf1 = new Intl.NumberFormat('es-ES', {minimumFractionDigits: 1, maximumFractionDigits: 1});
 const nf0 = new Intl.NumberFormat('es-ES', {maximumFractionDigits: 0});
+const nf2 = new Intl.NumberFormat('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
@@ -449,6 +482,7 @@ function build() {
     if (x.oa) S.bySrc[x.oa.oa] = x;
   }
   S.list = list;
+  acceptance(list);
   const cats = new Map();
   for (const x of list) if (x.j) for (const c of x.j.cats) cats.set(c.cat, (cats.get(c.cat) || 0) + 1);
   const sel = $('#fcat'), cur = sel.value;
@@ -483,7 +517,7 @@ function filtered() {
     return true;
   });
   const s = $('#fsort').value;
-  const by = { jif: x => -(x.j && x.j.jif != null ? x.j.jif : -1), h: x => -((x.oa && x.oa.h) || 0), vol: x => -x.vol, apc: x => (x.apc.usd == null ? 1e9 : x.apc.usd), name: null };
+  const by = { jif: x => -(x.j && x.j.jif != null ? x.j.jif : -1), h: x => -((x.oa && x.oa.h) || 0), vol: x => -x.vol, acc: x => -((x.acc && x.acc.est) || 0), apc: x => (x.apc.usd == null ? 1e9 : x.apc.usd), name: null };
   if (by[s]) r.sort((a, b) => by[s](a) - by[s](b) || a.name.localeCompare(b.name)); else r.sort((a, b) => a.name.localeCompare(b.name));
   return r;
 }
@@ -496,7 +530,7 @@ function rowHTML(x) {
       <div class="chips">${cats}</div></div>
     <div class="num"><span class="lbl m">JIF</span>${fmtJif(x)}</div>
     <div class="num"><span class="lbl m">APC</span>${esc(x.apc.label)}${x.apc.usd == null && !x.isOA ? '<span class="sub">vía suscripción gratis</span>' : ''}</div>
-    <div class="num"><span class="lbl m">Art. 2025</span>${x.vol ? nf0.format(x.vol) : '—'}</div>
+    <div class="num"><span class="lbl m">Aceptación</span>${accLabel(x)}<span class="sub">${x.vol ? nf0.format(x.vol) + ' art./año' : ''}</span></div>
     <button class="btn small cmp" type="button" data-k="${esc(x.key)}" aria-pressed="${on}">${on ? '✓ En comparador' : '+ Comparar'}</button>
   </article>`;
 }
@@ -504,7 +538,7 @@ function renderList(reset) {
   if (reset) S.shown = 60;
   const r = filtered();
   $('#resCount').textContent = `${nf0.format(r.length)} revistas` + (S.jcr ? '' : ' (los cuartiles se activan al cargar tus datos JCR)');
-  const head = `<div class="row head"><span class="lbl">Revista</span><span class="lbl num">JIF</span><span class="lbl num">APC</span><span class="lbl num">Art. 2025</span><span></span></div>`;
+  const head = `<div class="row head"><span class="lbl">Revista</span><span class="lbl num">JIF</span><span class="lbl num">APC</span><span class="lbl num">Aceptación</span><span></span></div>`;
   $('#list').innerHTML = r.length ? head + r.slice(0, S.shown).map(rowHTML).join('') + (r.length > S.shown ? `<div class="more"><button class="btn" id="moreBtn" type="button">Mostrar ${Math.min(60, r.length - S.shown)} más</button></div>` : '')
     : '<div class="empty">Ninguna revista cumple estos filtros. Prueba a quitar el límite de APC o a marcar más cuartiles.</div>';
   saveFilters();
@@ -533,6 +567,7 @@ function renderCompare() {
   const head = `<div class="view-head"><div><h1>Comparador</h1><p>Hasta 5 revistas lado a lado. En verde, la mejor de cada fila.</p></div>${xs.length ? '<button class="btn" type="button" id="cmpClear">Vaciar</button>' : ''}</div>`;
   if (!xs.length) { el.innerHTML = head + '<div class="panel empty">Todavía no has elegido revistas. Pulsa <strong>+ Comparar</strong> en el buscador, en una ficha o en los resultados de Journal Match.</div>'; return; }
   const fit = S.match ? Object.fromEntries(S.match.rows.map(r => [r.key, r])) : {};
+  if (S.match) for (const k in fit) { const x = S.list.find(y => y.key === k); if (x) fit[k].ch = chanceFor(x, fit[k], fit[k].norms, S.doc, S.match.title); }
   const rows = [
     ['Mejor cuartil', x => x.j ? x.j.bestQ : null, x => x.j ? qchip(x.j.bestQ) : '—', 'min'],
     ['JIF ' + (S.jcr ? (Object.values(S.jcr.journals)[0] || {}).year || '' : ''), x => x.j && x.j.jif, x => fmtJif(x), 'max'],
@@ -544,6 +579,8 @@ function renderCompare() {
     ['APC', x => x.apc.usd, x => esc(x.apc.label), 'min'],
     ['Semanas hasta publicar', x => x.dj && x.dj.weeks, x => x.dj && x.dj.weeks ? x.dj.weeks + ' sem.' : '—', 'min'],
     ['Revisión', null, x => x.dj && x.dj.review ? esc(x.dj.review.join(', ')) : '—'],
+    ['Aceptación estimada', x => x.acc && x.acc.est, x => accLabel(x), 'max'],
+    ['Probabilidad de entrar', x => fit[x.key] && fit[x.key].ch ? fit[x.key].ch.p : null, x => fit[x.key] && fit[x.key].ch ? pct(fit[x.key].ch.p) : (S.match ? '—' : 'Usa Journal Match'), 'max'],
     ['Encaje con tu manuscrito', x => fit[x.key] ? fit[x.key].fit : null, x => fit[x.key] ? `${Math.round(fit[x.key].fit * 100)}% ${light(fit[x.key].level)}` : (S.match ? 'Fuera del top' : 'Usa Journal Match'), 'max'],
   ];
   let h = head + '<div class="ctable-wrap"><table class="ctable"><thead><tr><th></th>' + xs.map(x => `<th><a href="#${x.hash}">${esc(x.name)}</a><br><button class="btn small cmp" type="button" data-k="${esc(x.key)}" aria-pressed="true" style="margin-top:6px">Quitar</button></th>`).join('') + '</tr></thead><tbody>';
@@ -593,7 +630,7 @@ function renderFicha(x) {
     <button class="btn cmp" type="button" data-k="${esc(x.key)}" aria-pressed="${on}">${on ? '✓ En comparador' : '+ Comparar'}</button></div>
   <div class="kpis">
     ${kp('JIF ' + (j ? j.year : ''), fmtJif(x), j ? 'Mejor cuartil ' + j.bestQ : 'Carga tus datos JCR')}
-    ${kp('JCI', j && j.jci != null ? nf1.format(j.jci) : '—', '1 = media mundial')}
+    ${kp('Aceptación', x.acc ? accLabel(x) : '—', x.acc ? (x.acc.user != null ? 'Dato que has indicado' : 'Estimación propia') : 'Carga tus datos JCR')}
     ${kp('Índice h', o && o.h ? nf0.format(o.h) : '—', 'OpenAlex')}
     ${kp('Artículos 2025', x.vol ? nf0.format(x.vol) : '—', 'Huecos que ofrece al año')}
     ${kp('APC', esc(x.apc.label), x.apc.src ? 'Fuente: ' + x.apc.src : (x.isOA ? 'Comprobar en la web' : 'Publicar es gratis por suscripción'))}
@@ -602,9 +639,15 @@ function renderFicha(x) {
   <div class="grid2">
     <div style="display:flex;flex-direction:column;gap:18px;min-width:0">
       <div class="panel"><h2>Categorías y cuartiles JCR</h2>${j ? `<table class="cats-t"><tbody>${j.cats.map(c => `<tr><td>${esc(cap(c.cat))}</td><td>${qchip(c.q)}</td></tr>`).join('')}</tbody></table><p class="note">Solo aparecen las categorías que has exportado. Ediciones: ${esc(j.editions)}. Citas totales: ${j.cites != null ? nf0.format(j.cites) : '—'}. ${j.oaPct != null ? 'Artículos citables en abierto: ' + nf1.format(j.oaPct) + '%.' : ''}</p>` : '<p class="note">Carga tus ficheros JCR en <a href="#datos">Mis datos JCR</a> para ver JIF y cuartiles.</p>'}</div>
+      ${x.acc ? `<div class="panel"><h2>Probabilidad de aceptación</h2>
+        <div class="accrow"><b class="big">${accLabel(x)}</b><span class="note" style="margin:0">${x.acc.user != null ? 'Usas el dato que has indicado. Estimación del modelo: ≈' + pct(x.acc.model) + '.' : 'Rango probable entre ' + pct(x.acc.lo) + ' y ' + pct(x.acc.hi) + '.'}</span></div>
+        <ul class="why">${x.acc.parts.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+        <form class="ovform" onsubmit="return false"><label class="field"><span>¿Conoces la tasa real? (de la web de la revista, del editor o de tu experiencia)</span><span class="ovin"><input type="number" min="1" max="99" step="1" id="ov-${esc(x.hash)}" value="${x.acc.user != null ? x.acc.user : ''}" placeholder="p. ej. 18"><span>%</span><button class="btn small" type="button" data-ov="${esc(x.key)}">Guardar</button>${x.acc.user != null ? `<button class="btn small" type="button" data-ovdel="${esc(x.key)}">Usar la estimación</button>` : ''}</span></label></form>
+        <p class="note">Estimación propia a partir de datos observables. No es un dato de la revista.</p></div>` : ''}
       <div class="panel"><h2>Precio y condiciones</h2><dl class="kv">
         <dt>Modelo</dt><dd>${x.isOA ? 'Open access completo' : 'Híbrida o suscripción: publicar es gratis y el open access es opcional, con pago.'}</dd>
         <dt>APC</dt><dd>${esc(x.apc.label)}${x.apc.src === 'OpenAlex' ? ' (precio de catálogo)' : ''}</dd>
+        <dt>JCI</dt><dd>${j && j.jci != null ? nf1.format(j.jci) + ' (1 = media mundial)' : '—'}</dd>
         <dt>Exención de pago</dt><dd>${d ? (d.waiver ? 'Sí, ofrece exenciones' : 'No declarada') : 'Sin dato'}</dd>
         <dt>Licencias</dt><dd>${d && d.lic && d.lic.length ? esc(d.lic.join(', ')) : 'Sin dato'}</dd>
         <dt>Revisión por pares</dt><dd>${d && d.review ? esc(d.review.join(', ')) : 'Sin dato'}</dd>
@@ -620,7 +663,7 @@ function renderFicha(x) {
       </div><p class="note">El límite de palabras, la estructura del resumen y la lista de requisitos se añadirán en la fase 3 (adaptación de formato).</p></div>
     </div>
     <div style="display:flex;flex-direction:column;gap:18px;min-width:0">
-      ${fit ? `<div class="panel"><h2>Encaje con «${esc(S.match.title.slice(0, 60))}${S.match.title.length > 60 ? '…' : ''}»</h2><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:6px">${light(fit.level)}<span class="fitbar"><span><i style="width:${Math.round(fit.fit * 100)}%"></i></span>${Math.round(fit.fit * 100)}%</span></div><ul class="why">${fit.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}
+      ${fit ? `<div class="panel"><h2>Encaje con «${esc(S.match.title.slice(0, 60))}${S.match.title.length > 60 ? '…' : ''}»</h2><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:6px">${light(fit.level)}<span class="fitbar"><span><i style="width:${Math.round(fit.fit * 100)}%"></i></span>${Math.round(fit.fit * 100)}%</span></div><ul class="why">${fit.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>${(() => { const ch = chanceFor(x, fit, fit.norms, S.doc, S.match.title); return ch ? `<div class="accrow" style="margin-top:12px"><span class="lbl">Probabilidad de entrar</span><b class="big">${pct(ch.p)}</b><span class="note" style="margin:0">entre ${pct(ch.lo)} y ${pct(ch.hi)}</span></div>${stepsHTML(ch, x)}` : ''; })()}</div>` : ''}
       <div class="panel"><h2>Artículos publicados por año</h2>${o ? barChart(o.yr) : '<p class="note">Sin datos de OpenAlex.</p>'}</div>
       <div class="panel"><h2>Qué publica</h2>${o && o.top.length ? `<ul class="topics">${o.top.map(t => `<li><span>${esc(t[0])}</span><span class="n mono">${nf0.format(t[1])}</span><span class="tb"><i style="width:${(t[1] / topMax * 100).toFixed(1)}%"></i></span></li>`).join('')}</ul><p class="note">Los 10 temas con más artículos en toda la historia de la revista (${nf0.format(totalOA)} artículos desde 2021). Clasificación de OpenAlex, en inglés.</p>` : '<p class="note">Sin datos de temas.</p>'}</div>
     </div>
@@ -713,6 +756,14 @@ async function runMatch() {
       if (c.x.isOA && c.x.apc.usd) why.push(`Open access con APC de ${c.x.apc.label}.`);
       return { key: c.x.key, fit: c.fit, chance: score, level, why, sims: (sims[c.s] || []).slice(0, 5) };
     });
+    const N = Math.min(12, rows.length);
+    for (let i = 0; i < N; i++) {
+      const x = S.list.find(y => y.key === rows[i].key);
+      pt.textContent = `Comparando tu manuscrito con lo que publica cada revista (${i + 1} de ${N})…`;
+      try { rows[i].norms = await journalNorms(x); } catch (e) { rows[i].norms = null; }
+      await sleep(150);
+    }
+    for (const r of rows) { const x = S.list.find(y => y.key === r.key); r.ch = chanceFor(x, r, r.norms, S.doc, title); }
     S.match = { when: new Date().toISOString(), title, topic: topicName, topics: tops.map(t => ({ name: t.name, n: t.n })), nhits: hits.length, rows };
     store.set('match-v1', S.match);
     S.mfilter = 'all';
@@ -725,18 +776,26 @@ function renderMatch() {
   const m = S.match, out = $('#mout');
   if (!m) { out.innerHTML = `<div class="panel empty">Aquí verás las revistas ordenadas por encaje con tu manuscrito, con el semáforo y el porqué de cada una.</div>`; return; }
   const f = S.mfilter || 'all';
+  for (const r of m.rows) { const x = S.list.find(y => y.key === r.key); if (x) r.ch = chanceFor(x, r, r.norms, S.doc, m.title); }
   const rows = m.rows.filter(r => { const x = S.list.find(y => y.key === r.key); if (!x) return false; if (f === 'q12') return x.j && (x.j.bestQ === 'Q1' || x.j.bestQ === 'Q2'); if (f === 'alta') return r.level === 'alta'; return true; });
+  if (S.msort === 'p') rows.sort((a, b) => ((b.ch && b.ch.p) || 0) - ((a.ch && a.ch.p) || 0));
   const seg = (v, l) => `<button type="button" data-mf="${v}" aria-pressed="${f === v}">${l}</button>`;
+  const sseg = (v, l) => `<button type="button" data-ms="${v}" aria-pressed="${(S.msort || 'fit') === v}">${l}</button>`;
   out.innerHTML = `<div class="topicline"><span class="lbl">Tu tema según OpenAlex</span>${m.topics.map(t => `<span class="tag">${esc(t.name)}</span>`).join('')}</div>
-  <p class="disclaimer"><strong>Tema</strong> es cuánto se parece tu trabajo a lo que publica la revista. El <strong>semáforo</strong> combina ese encaje con la competencia que supone su JIF, por eso una revista de JIF muy alto puede bajar a medio. No conoce tasas de aceptación reales, que las revistas no publican. Úsalo para decidir el orden de envío, junto a tu criterio. Búsqueda del ${new Date(m.when).toLocaleDateString('es-ES')} sobre ${m.nhits} artículos parecidos.</p>
-  <div class="resbar"><span>${rows.length} revistas</span><div class="msegs">${seg('all', 'Todas')}${seg('q12', 'Solo Q1–Q2')}${seg('alta', 'Solo encaje alto')}</div></div>
-  <div class="mres">${rows.map((r, i) => { const x = S.list.find(y => y.key === r.key), on = S.cmp.includes(x.key); return `<article class="mcard">
+  <p class="disclaimer"><strong>Las probabilidades son estimaciones propias, no datos de las revistas.</strong> Ninguna editorial grande publica hoy su tasa de aceptación. La tasa de cada revista se estima por su exigencia (percentil de JIF en su categoría), su volumen y su modelo editorial. La de tu manuscrito la ajusta según el encaje temático, lo preparado que está, sus normas habituales, tus citas y el riesgo de solapamiento. Abre «Cómo se calcula» en cada revista para ver cada paso. Si conoces la tasa real de una revista, escríbela en su ficha y se usará esa. Búsqueda del ${new Date(m.when).toLocaleDateString('es-ES')} sobre ${m.nhits} artículos parecidos.</p>
+  <div class="resbar"><span>${rows.length} revistas</span><div style="display:flex;gap:12px;flex-wrap:wrap"><div class="msegs">${sseg('fit', 'Por encaje')}${sseg('p', 'Por probabilidad')}</div><div class="msegs">${seg('all', 'Todas')}${seg('q12', 'Solo Q1–Q2')}${seg('alta', 'Solo encaje alto')}</div></div></div>
+  <div class="mres">${rows.map((r, i) => { const x = S.list.find(y => y.key === r.key), on = S.cmp.includes(x.key), ch = r.ch; return `<article class="mcard">
     <span class="rank">${i + 1}</span>
-    <div class="mtop"><div><a class="r-name" href="#${x.hash}">${esc(x.name)}</a><div class="r-meta">${esc(x.publisher)}</div></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${light(r.level)}<span class="fitbar" title="Cuánto se parece tu trabajo a lo que publica"><span class="lbl">Tema</span><span><i style="width:${Math.round(r.fit * 100)}%"></i></span>${Math.round(r.fit * 100)}%</span></div></div>
-    <div class="mfacts"><span>Cuartil ${x.j ? qchip(x.j.bestQ) : '—'}</span><span>JIF <b>${fmtJif(x)}</b></span><span>APC <b>${esc(x.apc.label)}</b></span><span>Art. 2025 <b>${x.vol ? nf0.format(x.vol) : '—'}</b></span><button class="btn small cmp" type="button" data-k="${esc(x.key)}" aria-pressed="${on}">${on ? '✓ En comparador' : '+ Comparar'}</button></div>
-    <ul class="why">${r.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
+    <div class="mtop"><div style="min-width:0"><a class="r-name" href="#${x.hash}">${esc(x.name)}</a><div class="r-meta">${esc(x.publisher)}</div></div>${ch ? `<div class="pbox"><span class="lbl">Probabilidad de entrar</span><b>${pct(ch.p)}</b><small>entre ${pct(ch.lo)} y ${pct(ch.hi)}</small></div>` : ''}</div>
+    <div class="mfacts"><span>${light(r.level)}</span><span class="fitbar" title="Cuánto se parece tu trabajo a lo que publica"><span class="lbl">Tema</span><span><i style="width:${Math.round(r.fit * 100)}%"></i></span>${Math.round(r.fit * 100)}%</span><span>Aceptación revista <b>${accLabel(x)}</b></span><span>Cuartil ${x.j ? qchip(x.j.bestQ) : '—'}</span><span>JIF <b>${fmtJif(x)}</b></span><span>APC <b>${esc(x.apc.label)}</b></span><button class="btn small cmp" type="button" data-k="${esc(x.key)}" aria-pressed="${on}">${on ? '✓ En comparador' : '+ Comparar'}</button></div>
+    <ul class="why">${r.why.map(w => `<li>${esc(w)}</li>`).join('')}${ch ? ch.issues.map(w => `<li>${esc(w)}</li>`).join('') : ''}</ul>
+    ${ch ? `<details class="sim"><summary>Cómo se calcula el ${pct(ch.p)}</summary>${stepsHTML(ch, x)}</details>` : ''}
     ${r.sims.length ? `<details class="sim"><summary>Ver ${r.sims.length === 1 ? 'el artículo parecido' : 'los artículos parecidos'} que ya publicó</summary><ul>${r.sims.map(s => `<li>${s.doi ? `<a href="${esc(s.doi)}" target="_blank" rel="noopener">${esc(s.t)}</a>` : esc(s.t)} (${s.y})</li>`).join('')}</ul></details>` : ''}
   </article>`; }).join('') || '<div class="panel empty">Ninguna revista cumple este filtro.</div>'}</div>`;
+}
+function stepsHTML(ch, x) {
+  return `<table class="steps-t"><tbody>${ch.steps.map(s => `<tr><td>${esc(s.l)}</td><td class="mono">${esc(s.v)}</td></tr>`).join('')}<tr class="tot"><td>Probabilidad estimada</td><td class="mono">${pct(ch.p)}</td></tr></tbody></table>
+  ${x.acc && x.acc.user == null ? `<p class="note">De dónde sale la aceptación de la revista: ${x.acc.parts.map(esc).join(' · ')}.</p>` : ''}`;
 }
 async function readDocx(file) {
   if (!window.JSZip) { toast('No se ha podido cargar el lector de Word. Pega el texto a mano.'); return; }
@@ -744,6 +803,8 @@ async function readDocx(file) {
   const xml = await zip.file('word/document.xml').async('string');
   const paras = [...xml.matchAll(/<w:p[ >][\s\S]*?<\/w:p>/g)].map(m => [...m[0].matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map(t => t[1]).join(''))
     .map(t => t.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").trim()).filter(Boolean);
+  S.doc = analyzeDoc(xml, file.name);
+  store.set('doc-v1', S.doc);
   const title = paras[0] || '';
   let abs = '', kw = '';
   const ai = paras.findIndex(p => /^(abstract|resumen|summary)\b/i.test(p));
@@ -755,7 +816,173 @@ async function readDocx(file) {
   const ki = paras.find(p => /^(key ?words|palabras clave)/i.test(p));
   if (ki) kw = ki.replace(/^(key ?words|palabras clave)\s*[:.\-–]?\s*/i, '');
   $('#mtitle').value = title; $('#mabs').value = abs.slice(0, 4000); $('#mkw').value = kw;
-  toast(abs ? 'Manuscrito leído. Revisa el título y el resumen antes de buscar.' : 'He leído el título, pero no encuentro el resumen. Pégalo a mano.');
+  renderDocPanel();
+  toast(abs ? 'Manuscrito leído y analizado. Revisa el título y el resumen antes de buscar.' : 'He leído el título, pero no encuentro el resumen. Pégalo a mano.');
+}
+
+/* ---------- Análisis del manuscrito (todo en el navegador) ---------- */
+const unx = t => t.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'");
+const words = t => (t.match(/[A-Za-zÀ-ÿ0-9][\wÀ-ÿ'’\-.]*/g) || []).length;
+const paraTexts = xml => [...xml.matchAll(/<w:p[ >][\s\S]*?<\/w:p>/g)].map(m => unx([...m[0].matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map(t => t[1]).join('')).trim()).filter(Boolean);
+function analyzeDoc(xml, fname) {
+  const nTables = (xml.match(/<w:tbl>/g) || []).length;
+  const nFigs = (xml.match(/<w:drawing>/g) || []).length;
+  const P = paraTexts(xml.replace(/<w:tbl>[\s\S]*?<\/w:tbl>/g, ''));
+  const find = re => P.findIndex(p => re.test(p) && p.length < 80);
+  const iAbs = find(/^(abstract|resumen|summary)\b/i);
+  const iIntro = find(/^(\d+\.?\s*)?introduc/i);
+  const iRefs = find(/^(\d+\.?\s*)?(references|bibliography|referencias|literature cited)\s*$/i);
+  const abs = iAbs >= 0 ? (P[iAbs].length > 80 ? P[iAbs] : P.slice(iAbs + 1, iIntro > iAbs ? iIntro : iAbs + 2).filter(p => !/^key ?words/i.test(p)).join(' ')) : '';
+  const kwP = P.find(p => /^(key ?words|palabras clave)/i.test(p)) || '';
+  const kws = kwP.replace(/^(key ?words|palabras clave)\s*[:.\-–]?\s*/i, '').split(/[;,]/).map(s => s.trim().replace(/\.$/, '')).filter(Boolean);
+  const body = P.slice(iIntro >= 0 ? iIntro : 0, iRefs >= 0 ? iRefs : P.length);
+  const backIdx = body.findIndex(p => /^(data availability|funding|acknowledg|conflicts? of interest|author contributions)/i.test(p));
+  const mainText = backIdx > 0 ? body.slice(0, backIdx) : body;
+  const refsRaw = iRefs >= 0 ? P.slice(iRefs + 1).filter(p => p.length > 40) : [];
+  const glued = refsRaw.filter(r => /^https?:\/\/doi\.org\/\S+[A-ZÀ-Ý][a-zà-ÿ]+(-[A-ZÀ-Ý][a-zà-ÿ]+)?,/.test(r)).length;
+  const refs = refsRaw.map(r => r.replace(/^https?:\/\/doi\.org\/\S*?(?=[A-ZÀ-Ý][a-zà-ÿ]+(-[A-ZÀ-Ý][a-zà-ÿ]+)?,)/, ''));
+  const thisYear = new Date().getFullYear();
+  const years = refs.map(r => { const m = r.match(/\((\d{4})[a-z]?\)/) || r.match(/\b((?:19|20)\d{2})\b/); return m ? +m[1] : null; }).filter(Boolean);
+  const recent = years.filter(y => y >= thisYear - 5).length;
+  const all = P.join('\n');
+  const placeholders = [...new Set((all.match(/\[[^\]]{0,80}(to be completed|completar|pendiente|URL|repository|repositorio|XX+|TBD|insert)[^\]]{0,80}\]|\((URL|repository|XX+)\)/gi) || []).map(s => s.slice(0, 70)))];
+  const authorLine = P[1] && P[1].length < 300 && /,|\band\b|\by\b/.test(P[1]) && !/[.:]$/.test(P[1]) ? P[1] : '';
+  const surnames = authorLine ? authorLine.replace(/[\d*†‡§¹²³⁴⁵⁶⁷⁸⁹]/g, '').split(/,|\band\b|\by\b|&/).map(s => s.trim().split(/\s+/)).filter(a => a.length > 1).map(a => a.length > 2 && !/-/.test(a[a.length - 1]) ? a.slice(-2).join(' ') : a[a.length - 1]) : [];
+  const selfCites = refs.filter(r => surnames.some(s => r.includes(s.split(' ')[0] + ',') || r.includes(s + ','))).length;
+  const has = re => P.some(p => re.test(p) && p.length < 120);
+  const sections = {
+    intro: iIntro >= 0, methods: has(/^(\d+\.?\s*)?(materials? and methods|methods|methodology|métodos)/i), results: has(/^(\d+\.?\s*)?(results|resultados)\b/i),
+    discussion: has(/^(\d+\.?\s*)?(discussion|discusión)\b/i), conclusions: has(/^(\d+\.?\s*)?(conclusions?|conclusiones)\b/i), limitations: has(/limitations|limitaciones/i),
+    data: has(/^data availability/i), funding: has(/^funding/i), coi: has(/^(conflicts? of interest|competing interests|declaration of interest)/i), credit: has(/^author contributions/i)
+  };
+  const ethics = /ethic|ética|institutional review board|helsinki|informed consent|consentimiento/i.test(all);
+  const guideline = (all.match(/\b(STROBE|CONSORT|PRISMA|STARD|SPIRIT|TRIPOD|CHEERS|ARRIVE|COREQ|SRQR|CERT|TIDieR|GRRAS)\b/) || [])[0] || '';
+  const structured = /\b(objectives?|purpose|background|aims?)\s*:/i.test(abs) && /\bmethods?\s*:/i.test(abs) && /\bresults?\s*:/i.test(abs);
+  const design = /randomi[sz]ed/i.test(abs) ? 'Ensayo aleatorizado' : /systematic review|meta-analy/i.test(abs) ? 'Revisión sistemática' : /cohort|longitudinal|prospective/i.test(abs) ? 'Cohorte' : /cross-sectional|transversal/i.test(abs) ? 'Transversal' : /protocol/i.test(abs) ? 'Protocolo' : 'Observacional / analítico';
+  return { fname, when: new Date().toISOString(), absWords: words(abs), structured, kws, mainWords: mainText.reduce((a, p) => a + words(p), 0),
+    nTables, nFigs, nRefs: refs.length, recentPct: years.length ? recent / years.length : null, medYear: years.length ? years.slice().sort((a, b) => a - b)[Math.floor(years.length / 2)] : null,
+    glued, placeholders, surnames, selfCites, sections, ethics, guideline, design, refs: refs.map(r => r.slice(0, 260)) };
+}
+function docChecks(d) {
+  const C = [];
+  const add = (ok, w, label, detail) => C.push({ s: ok ? 'ok' : (w ? 'warn' : 'bad'), w: ok ? 0 : (w ? 1 : 2), label, detail });
+  add(!d.placeholders.length, false, d.placeholders.length ? `${d.placeholders.length} partes sin completar` : 'Sin partes pendientes', d.placeholders.length ? d.placeholders.join(' · ') : 'No hay corchetes del tipo «[To be completed]».');
+  const secMiss = Object.entries({ methods: 'Métodos', results: 'Resultados', discussion: 'Discusión', conclusions: 'Conclusiones' }).filter(([k]) => !d.sections[k]).map(([, v]) => v);
+  add(!secMiss.length, false, secMiss.length ? 'Faltan apartados: ' + secMiss.join(', ') : 'Estructura IMRaD completa', 'Introducción, Métodos, Resultados, Discusión y Conclusiones.');
+  const back = Object.entries({ data: 'disponibilidad de datos', funding: 'financiación', coi: 'conflictos de interés', credit: 'contribución de autores (CRediT)' }).filter(([k]) => !d.sections[k]).map(([, v]) => v);
+  add(!back.length, true, back.length ? 'Faltan declaraciones: ' + back.join(', ') : 'Declaraciones finales presentes', 'Casi todas las revistas Q1–Q2 las piden al enviar.');
+  add(d.ethics, true, d.ethics ? 'Menciona la ética' : 'No hay declaración ética', d.ethics ? 'Aparece una referencia a comité ético o consentimiento.' : 'Aunque los datos sean públicos, muchas revistas piden indicar la aprobación o la exención del comité de ética.');
+  add(!!d.guideline, true, d.guideline ? 'Sigue la guía ' + d.guideline : 'No cita guía de comunicación', d.guideline ? '' : 'Citar STROBE (observacional), CONSORT (ensayo) o PRISMA (revisión) reduce el rechazo directo en revistas de salud.');
+  add(d.absWords > 0 && d.absWords <= 250, d.absWords <= 300, `Resumen de ${d.absWords} palabras`, d.absWords > 250 ? 'El límite más habitual es 250 palabras; algunas revistas lo bajan a 200.' : 'Dentro del límite más habitual (250).');
+  add(d.kws.length >= 3 && d.kws.length <= 6, true, `${d.kws.length} palabras clave`, 'Lo habitual es entre 3 y 6.');
+  add(d.recentPct == null || d.recentPct >= 0.4, true, d.recentPct == null ? 'Antigüedad de referencias sin medir' : `${Math.round(d.recentPct * 100)}% de referencias de los últimos 5 años`, d.recentPct != null && d.recentPct < 0.4 ? 'Pocas referencias recientes: los revisores suelen pedir literatura actual.' : 'Bibliografía actualizada.');
+  add(!d.glued, true, d.glued ? `${d.glued} referencias mal separadas` : 'Referencias bien separadas', d.glued ? 'Hay DOI pegados al inicio de la referencia siguiente. Revisa el formato antes de enviar.' : '');
+  add(d.selfCites <= Math.max(2, d.nRefs * 0.15), true, `${d.selfCites} autocitas de ${d.nRefs}`, d.selfCites > Math.max(2, d.nRefs * 0.15) ? 'Más del 15% son autocitas; algunos editores lo penalizan.' : 'Proporción de autocitas razonable.');
+  const score = 1 - C.reduce((a, c) => a + c.w, 0) / (C.length * 2);
+  return { C, score };
+}
+const CHK = { ok: ICON.alta, warn: ICON.media, bad: ICON.baja };
+function renderDocPanel() {
+  const el = $('#mdoc'); if (!el) return;
+  const d = S.doc;
+  if (!d) { el.innerHTML = ''; el.hidden = true; return; }
+  const { C, score } = docChecks(d);
+  el.hidden = false;
+  el.innerHTML = `<div class="dhead"><h2>Tu manuscrito</h2><span class="ready" data-l="${score >= 0.8 ? 'alta' : score >= 0.6 ? 'media' : 'baja'}">Preparación ${Math.round(score * 100)}%</span></div>
+  <div class="dstats"><span><b>${nf0.format(d.mainWords)}</b> palabras</span><span><b>${d.nRefs}</b> referencias</span><span><b>${d.nTables}</b> tablas</span><span><b>${d.nFigs}</b> figuras</span><span>${esc(d.design)}</span></div>
+  <ul class="checks">${C.map(c => `<li data-s="${c.s}">${CHK[c.s]}<div><b>${esc(c.label)}</b>${c.detail ? `<span>${esc(c.detail)}</span>` : ''}</div></li>`).join('')}</ul>
+  <p class="note">Analizado en tu navegador a partir de «${esc(d.fname)}». No se guarda el texto, solo estas cifras.</p>`;
+}
+
+/* ---------- Probabilidad de aceptación ---------- */
+const MEGA = /MDPI|FRONTIERS|PUBLIC LIBRARY OF SCIENCE|BMC|BIOMED CENTRAL|HINDAWI|PEERJ|CUREUS|JMIR|SCIENTIFIC REPORTS|WOLTERS KLUWER MEDKNOW|TERMEDIA/i;
+function acceptance(list) {
+  const byCat = {};
+  for (const x of list) if (x.j && x.j.jif != null) for (const c of x.j.cats) (byCat[c.cat] = byCat[c.cat] || []).push(x.j.jif);
+  for (const k in byCat) byCat[k].sort((a, b) => a - b);
+  const ov = store.get('accov-v1', {});
+  for (const x of list) {
+    x.acc = null;
+    if (!x.j || x.j.jif == null) continue;
+    let p = 0, pc = '';
+    for (const c of x.j.cats) { const arr = byCat[c.cat]; if (!arr || arr.length < 5) continue; const below = arr.filter(v => v < x.j.jif).length; const pp = below / (arr.length - 1 || 1); if (pp > p) { p = pp; pc = c.cat; } }
+    const parts = [];
+    let est = 55 - 47 * Math.pow(p, 1.25);
+    parts.push(`Percentil ${Math.round(p * 100)} de JIF en ${cap(pc || x.j.cats[0].cat)}: base ${Math.round(est)}%`);
+    if (x.vol >= 1500) { est += 8; parts.push(`Publica mucho (${nf0.format(x.vol)} artículos en 2025): +8`); }
+    else if (x.vol >= 500) { est += 4; parts.push(`Volumen alto (${nf0.format(x.vol)} artículos): +4`); }
+    else if (x.vol && x.vol < 60) { est -= 5; parts.push(`Pocos huecos (${x.vol} artículos al año): −5`); }
+    if (x.isOA && MEGA.test(x.publisher + ' ' + x.name)) { est += 7; parts.push('Editorial open access de gran volumen: +7'); }
+    if (/REVIEW|TRENDS|ANNUAL/i.test(x.name)) { est -= 10; parts.push('Revista de revisiones, casi siempre por invitación: −10'); }
+    est = Math.max(4, Math.min(62, est));
+    const user = ov[x.key];
+    x.acc = { est: user != null ? user : est, model: est, lo: Math.max(2, est - 9), hi: Math.min(75, est + 9), p, parts, user: user != null ? user : null };
+  }
+}
+const pct = v => Math.round(v) + '%';
+function accLabel(x) { return x.acc ? (x.acc.user != null ? pct(x.acc.user) + ' (dato real)' : `≈${pct(x.acc.est)}`) : '—'; }
+async function journalNorms(x) {
+  const cache = S.norms || (S.norms = store.get('norms-v1', {}));
+  const c = cache[x.oa.oa];
+  if (c && Date.now() - c.t < 30 * 864e5) return c;
+  const d = await oaGet({ filter: `primary_location.source.id:${x.oa.oa},publication_year:2024-2026,type:article`, per_page: 50, sort: 'publication_date:desc', select: 'referenced_works_count,abstract_inverted_index,authorships' });
+  const med = a => { const s = a.filter(v => v > 0).sort((p, q) => p - q); return s.length ? s[Math.floor(s.length / 2)] : null; };
+  const refs = med(d.results.map(r => r.referenced_works_count));
+  const absW = med(d.results.map(r => r.abstract_inverted_index ? Object.values(r.abstract_inverted_index).reduce((a, v) => a + v.length, 0) : 0));
+  const fq = {};
+  for (const r of d.results) for (const a of r.authorships || []) { const n = (a.author && a.author.display_name) || ''; const last = n.split(/\s+/).pop(); if (last && last.length > 2) fq[last] = (fq[last] || 0) + 1; }
+  const authors = Object.entries(fq).filter(([, v]) => v >= 2).sort((a, b) => b[1] - a[1]).slice(0, 25).map(a => a[0]);
+  const out = { t: Date.now(), n: d.results.length, refs, absW, authors };
+  cache[x.oa.oa] = out; store.set('norms-v1', cache);
+  return out;
+}
+const titleWords = t => new Set((t || '').toLowerCase().match(/[a-zà-ÿ]{4,}/g) || []);
+function jaccard(a, b) { const A = titleWords(a), B = titleWords(b); let i = 0; for (const w of A) if (B.has(w)) i++; return A.size + B.size - i ? i / (A.size + B.size - i) : 0; }
+function chanceFor(x, r, norms, d, title) {
+  if (!x.acc) return null;
+  const steps = [];
+  let p = x.acc.est;
+  steps.push({ l: x.acc.user != null ? 'Tasa real que has indicado' : 'Aceptación estimada de la revista', v: pct(p), base: true });
+  const mf = 0.5 + r.fit;
+  steps.push({ l: `Encaje temático (${Math.round(r.fit * 100)}%)`, v: '×' + nf2.format(mf).replace(',0', '') , m: mf });
+  p *= mf;
+  const issues = [];
+  if (d) {
+    const { score } = docChecks(d);
+    const mp = 0.7 + 0.4 * score;
+    p *= mp; steps.push({ l: `Preparación del manuscrito (${Math.round(score * 100)}%)`, v: '×' + nf2.format(mp), m: mp });
+    let mn = 1;
+    if (norms && norms.refs && d.nRefs) {
+      if (d.nRefs < norms.refs * 0.6) { mn -= 0.06; issues.push(`Tienes ${d.nRefs} referencias; sus artículos recientes usan una mediana de ${norms.refs}.`); }
+      else if (d.nRefs > norms.refs * 1.8) { mn -= 0.03; issues.push(`Tienes ${d.nRefs} referencias, bastantes más que su mediana (${norms.refs}). Comprueba si tiene límite.`); }
+      else issues.push(`Tus ${d.nRefs} referencias encajan con lo que publica (mediana ${norms.refs}).`);
+    }
+    if (norms && norms.absW && d.absWords) {
+      if (d.absWords > norms.absW * 1.3) { mn -= 0.04; issues.push(`Tu resumen tiene ${d.absWords} palabras; los suyos rondan ${norms.absW}. Probablemente tendrás que recortarlo.`); }
+      else issues.push(`Resumen de ${d.absWords} palabras, similar a los suyos (≈${norms.absW}).`);
+    }
+    p *= mn; steps.push({ l: mn !== 1 ? 'Choque con sus normas habituales' : (norms && (norms.refs || norms.absW) ? 'Encaja con sus normas habituales' : 'Sin normas medidas para esta revista'), v: '×' + nf2.format(mn), m: mn });
+    const cites = d.refs.filter(ref => ref.toUpperCase().includes(x.name.toUpperCase())).length;
+    const people = norms ? norms.authors.filter(a => d.refs.some(ref => ref.includes(a + ','))) : [];
+    let mc = cites >= 3 ? 1.08 : cites >= 1 ? 1.04 : 0.92;
+    if (people.length >= 2) mc += 0.03;
+    p *= mc;
+    steps.push({ l: cites ? `Citas ${cites} ${cites === 1 ? 'artículo' : 'artículos'} de la revista` + (people.length ? `; ${people.length} autores habituales` : '') : 'No citas ningún artículo de esta revista', v: '×' + nf2.format(mc), m: mc });
+    if (!cites) issues.push('No citas nada de esta revista. Añadir 2–3 artículos suyos relevantes muestra que conoces su línea.');
+    if (people.length) issues.push(`Citas a autores que publican a menudo en ella: ${people.slice(0, 5).join(', ')}.`);
+  } else steps.push({ l: 'Sube el .docx para medir preparación, normas y citas', v: '—' });
+  const near = (r.sims || []).map(s => ({ s, j: jaccard(s.t, title) })).sort((a, b) => b.j - a.j)[0];
+  let mo = 1;
+  if (near && near.j >= 0.45) { mo = 0.85; issues.push(`Riesgo de solapamiento: «${near.s.t}» (${near.s.y}) se parece mucho a tu título. Explica en la carta qué aporta tu trabajo.`); }
+  else if ((r.sims || []).length >= 1) { mo = 1.05; }
+  if (mo !== 1) { p *= mo; steps.push({ l: mo < 1 ? 'Solapamiento con un artículo suyo' : 'Ya publica trabajos parecidos, sin solaparse', v: '×' + nf2.format(mo), m: mo }); }
+  p = Math.max(1, Math.min(85, p));
+  return { p, lo: Math.max(1, p * 0.65), hi: Math.min(90, p * 1.35), steps, issues };
+}
+function setOverride(key, val) {
+  const ov = store.get('accov-v1', {});
+  if (val == null || val === '' || isNaN(val)) delete ov[key]; else ov[key] = Math.max(1, Math.min(99, +val));
+  store.set('accov-v1', ov); acceptance(S.list);
 }
 
 /* ---------- Datos JCR ---------- */
@@ -797,7 +1024,10 @@ document.addEventListener('click', e => {
   if (e.target.id === 'jdel') { $('#jconfirm').hidden = false; return; }
   if (e.target.id === 'jno') { $('#jconfirm').hidden = true; return; }
   if (e.target.id === 'jyes') { S.jcr = null; store.del('jcr-v1'); build(); renderDatos(); toast('Datos JCR borrados.'); return; }
-  const mf = e.target.closest('[data-mf]'); if (mf) { S.mfilter = mf.dataset.mf; renderMatch(); }
+  const mf = e.target.closest('[data-mf]'); if (mf) { S.mfilter = mf.dataset.mf; renderMatch(); return; }
+  const ms = e.target.closest('[data-ms]'); if (ms) { S.msort = ms.dataset.ms; renderMatch(); return; }
+  const ov = e.target.closest('[data-ov]'); if (ov) { const x = S.list.find(y => y.key === ov.dataset.ov); const v = $('#ov-' + CSS.escape(x.hash)).value; if (!v) { toast('Escribe un porcentaje entre 1 y 99.'); return; } setOverride(x.key, v); renderFicha(x); toast('Guardado. Se usará ' + Math.round(v) + '% para esta revista.'); return; }
+  const od = e.target.closest('[data-ovdel]'); if (od) { const x = S.list.find(y => y.key === od.dataset.ovdel); setOverride(x.key, null); renderFicha(x); toast('Vuelves a usar la estimación.'); return; }
 });
 ['fq', 'fcat', 'facc', 'fapc', 'fsort', 'funk'].forEach(id => $('#' + id).addEventListener('input', () => renderList(true)));
 $$('#fquart input').forEach(i => i.addEventListener('change', () => renderList(true)));
@@ -817,6 +1047,7 @@ window.addEventListener('hashchange', route);
   const dr = store.get('mdraft-v1', null);
   if (dr) { $('#mtitle').value = dr.title || ''; $('#mabs').value = dr.abs || ''; $('#mkw').value = dr.kw || ''; }
   loadFilters(); updCount();
+  S.doc = store.get('doc-v1', null); renderDocPanel();
   $('#list').innerHTML = '<div class="empty">Cargando revistas…</div>';
   try { S.pub = await (await fetch('data/revistas.json')).json(); }
   catch (e) { $('#list').innerHTML = '<div class="empty">No se ha podido cargar la lista de revistas. Recarga la página.</div>'; }
