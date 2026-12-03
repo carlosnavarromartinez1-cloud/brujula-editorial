@@ -284,7 +284,15 @@ dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
 }
 
 /* Radar y vigilancia */
-.si-f{grid-template-columns:minmax(0,1fr)}
+.si-f2{grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr))}
+.freshbar{display:flex;gap:10px;align-items:flex-start;border-radius:var(--r);padding:10px 14px;margin-bottom:12px;font-size:14px}
+.freshbar svg{flex:none;margin-top:3px}
+.freshbar b{display:block;color:var(--ink)}
+.freshbar span{color:var(--muted);font-size:13px}
+.freshbar[data-age="ok"]{background:var(--good-soft);color:var(--good)}
+.freshbar[data-age="warn"]{background:var(--warn-soft);color:var(--warn)}
+.freshbar[data-age="bad"]{background:var(--bad-soft);color:var(--bad)}
+.pubtag{font:500 11px var(--f-body);padding:1px 6px;border-radius:4px;background:var(--sunk);color:var(--muted)}
 .msegs.wrap{flex-wrap:wrap}
 .silist{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .sicard{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:16px;padding:14px 16px;border-top:1px solid var(--line);align-items:start}
@@ -307,7 +315,9 @@ dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .gaps li{border-left:3px solid var(--accent);padding-left:12px}
 .gaps b{display:block;font:600 15px var(--f-display);margin-bottom:3px}
 .gaps span{font-size:13px;color:var(--muted)}
+@media (max-width: 980px){ .si-f2{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width: 720px){
+  .si-f2{grid-template-columns:minmax(0,1fr)}
   .sicard{grid-template-columns:minmax(0,1fr)}
   .si-dl{text-align:left;flex-direction:row;gap:8px;align-items:baseline}
 }
@@ -1436,7 +1446,9 @@ const TOPICPACKS = [
   { id: 'af', label: 'Actividad física y salud', re: /(physical activity|exercise|sedentary|fitness|training)/i, q: 'physical activity intervention' },
   { id: 'deporte', label: 'Deporte y rendimiento', re: /(sport|athlet|football|soccer|performance analysis|strength|conditioning)/i, q: 'sport performance' },
   { id: 'rehab', label: 'Rehabilitación y fisioterapia', re: /(rehabilit|physiother|physical therap|musculoskelet|injur|lymphedema|recovery)/i, q: 'rehabilitation exercise' },
-  { id: 'cdv', label: 'Calidad de vida y fatiga', re: /(quality of life|fatigue|wellbeing|well-being|psychosocial|depress|anxiet)/i, q: 'cancer-related fatigue' }
+  { id: 'cdv', label: 'Calidad de vida y fatiga', re: /(quality of life|fatigue|wellbeing|well-being|psychosocial|depress|anxiet)/i, q: 'cancer-related fatigue' },
+  { id: 'mayores', label: 'Mayores y envejecimiento', re: /(aging|ageing|older adult|elderly|sarcopen|frail|geriatr|lifespan)/i, q: 'exercise older adults aging' },
+  { id: 'nutri', label: 'Nutrición y metabolismo', re: /(nutrition|diet|obesity|metabolic|supplement|body composition)/i, q: 'nutrition physical activity obesity' }
 ];
 const daysTo = iso => Math.ceil((new Date(iso + 'T00:00:00') - new Date(new Date().toDateString())) / 864e5);
 function siRelevance(it) {
@@ -1451,28 +1463,41 @@ async function loadSI() {
 }
 function renderSI() {
   const el = $('#v-especiales');
-  const head = `<div class="view-head"><div><h1>Special issues abiertos</h1><p>Convocatorias con plazo abierto en revistas de tus temas. Se recogen de las editoriales que las publican en abierto (BioMed Central, SpringerOpen y Springer Nature).</p></div></div>`;
+  const head = `<div class="view-head"><div><h1>Special issues abiertos</h1><p>Convocatorias con plazo abierto en revistas de tus temas, recogidas automáticamente cada semana de las editoriales que lo permiten.</p></div></div>`;
   if (!S.si) { el.innerHTML = head + '<div class="panel empty">Cargando convocatorias…</div>'; loadSI().then(renderSI); return; }
   if (S.si.err) { el.innerHTML = head + '<div class="panel empty">No se ha podido cargar la lista. Recarga la página.</div>'; return; }
   const f = S.sif || 'rel', q = (S.siq || '').toLowerCase();
+  const upd = S.si.updated ? new Date(S.si.updated) : null;
+  const ageDays = upd ? Math.floor((Date.now() - upd) / 864e5) : null;
+  const age = ageDays == null ? 'bad' : ageDays <= 9 ? 'ok' : ageDays <= 21 ? 'warn' : 'bad';
+  const jnames = [...new Set(S.si.items.map(i => i.journal))].sort();
+  const xFor = i => i.issn && S.list.find(y => y.issn === i.issn || y.eissn === i.issn);
   let items = S.si.items.slice();
   if (f === 'rel') items = items.filter(i => i.packs.length);
   else if (f !== 'all') items = items.filter(i => i.packs.includes(f));
   if (q) items = items.filter(i => (i.title + ' ' + i.journal + ' ' + (i.desc || '')).toLowerCase().includes(q));
+  if (S.sidl) items = items.filter(i => i.deadline && daysTo(i.deadline) <= +S.sidl);
+  if (S.sij) items = items.filter(i => i.journal === S.sij);
+  if (S.sicat) items = items.filter(i => { const x = xFor(i); if (!x) return false; return S.sicat === 'q12' ? x.j && /Q[12]/.test(x.j.bestQ) : true; });
   const soon = items.filter(i => i.deadline && daysTo(i.deadline) <= 45).length;
   const seg = (v, l, n) => `<button type="button" data-si="${v}" aria-pressed="${f === v}">${l}${n != null ? ` (${n})` : ''}</button>`;
   const cnt = id => S.si.items.filter(i => i.packs.includes(id)).length;
   el.innerHTML = head +
-  `<p class="disclaimer">Actualizado el ${S.si.updated ? new Date(S.si.updated).toLocaleDateString('es-ES') : '—'} · ${S.si.items.length} convocatorias abiertas. <strong>Faltan Elsevier, MDPI, Wiley, Taylor &amp; Francis y SAGE</strong>, que no permiten la recogida automática: para esas, usa el botón «Buscar special issues» de la ficha de cada revista. Comprueba siempre el plazo en la web de la revista antes de enviar.</p>
-  <div class="filters si-f"><label class="field"><span>Buscar</span><input type="search" id="siq" value="${esc(S.siq || '')}" placeholder="Tema, revista, palabra del título"></label></div>
+  `<div class="freshbar" data-age="${age}">${ICON[age === 'ok' ? 'alta' : age === 'warn' ? 'media' : 'baja']}<div><b>${S.si.items.length} convocatorias abiertas · actualizado ${upd ? (ageDays === 0 ? 'hoy' : ageDays === 1 ? 'ayer' : 'hace ' + ageDays + ' días') : '—'}</b><span>Se revisa solo cada lunes. Fuentes: ${esc((S.si.sources || []).join(', '))}.</span></div></div>
+  <p class="disclaimer"><strong>No incluye ${esc((S.si.excluded || ['Elsevier', 'MDPI', 'Wiley', 'Taylor & Francis', 'SAGE']).join(', '))}</strong>, que no permiten la recogida automática (Elsevier la prohíbe en su robots.txt y MDPI bloquea el acceso). Para esas revistas, usa el botón «Buscar special issues» de su ficha. Comprueba siempre el plazo en la web antes de enviar.</p>
+  <div class="filters si-f2"><label class="field"><span>Buscar</span><input type="search" id="siq" value="${esc(S.siq || '')}" placeholder="Tema, revista o palabra del título"></label>
+    <label class="field"><span>Plazo</span><select id="sidl"><option value="">Cualquiera</option><option value="30"${S.sidl === '30' ? ' selected' : ''}>Menos de 30 días</option><option value="90"${S.sidl === '90' ? ' selected' : ''}>Menos de 90 días</option><option value="180"${S.sidl === '180' ? ' selected' : ''}>Menos de 6 meses</option></select></label>
+    <label class="field"><span>Revista</span><select id="sij"><option value="">Todas</option>${jnames.map(j => `<option${S.sij === j ? ' selected' : ''}>${esc(j)}</option>`).join('')}</select></label>
+    <label class="field"><span>De mi lista JCR</span><select id="sicat"><option value="">No filtrar</option><option value="1"${S.sicat === '1' ? ' selected' : ''}>Solo las de mi lista</option><option value="q12"${S.sicat === 'q12' ? ' selected' : ''}>Solo Q1 y Q2</option></select></label>
+  </div>
   <div class="resbar"><span>${items.length} convocatorias${soon ? ` · ${soon} con plazo en menos de 45 días` : ''}</span><div class="msegs wrap">${seg('rel', 'Mis temas')}${TOPICPACKS.map(p => seg(p.id, p.label, cnt(p.id))).join('')}${seg('all', 'Todas')}</div></div>
   <div class="silist">${items.map(i => {
     const d = i.deadline ? daysTo(i.deadline) : null;
     const urg = d == null ? 'none' : d <= 21 ? 'bad' : d <= 60 ? 'warn' : 'ok';
-    const x = i.issn && S.list.find(y => y.issn === i.issn || y.eissn === i.issn);
+    const x = xFor(i);
     return `<article class="sicard">
       <div class="si-main"><a class="r-name" href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.title)}</a>
-        <div class="r-meta">${x ? `<a href="#${x.hash}">${esc(x.name)}</a>` : esc(i.journal)}${x && x.j ? ' · ' + qchip(x.j.bestQ) + ' JIF ' + fmtJif(x) : ''}${x ? ' · APC ' + esc(x.apc.label) : ''}</div>
+        <div class="r-meta">${x ? `<a href="#${x.hash}">${esc(x.name)}</a>` : esc(i.journal)}${x && x.j ? ' · ' + qchip(x.j.bestQ) + ' JIF ' + fmtJif(x) : ''}${x ? ' · APC ' + esc(x.apc.label) : ''} · <span class="pubtag">${esc(i.publisher || '')}</span></div>
         ${i.desc ? `<p class="si-desc">${esc(i.desc)}</p>` : ''}
         <div class="chips">${i.packs.map(p => `<span class="tag">${esc((TOPICPACKS.find(t => t.id === p) || {}).label)}</span>`).join('')}</div></div>
       <div class="si-dl" data-u="${urg}">${i.deadline ? `<b>${new Date(i.deadline + 'T00:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}</b><small>${d < 0 ? 'cerrado' : d === 0 ? 'hoy' : 'en ' + d + ' días'}</small>` : `<b>${esc(i.status || 'Abierto')}</b><small>sin fecha publicada</small>`}</div>
@@ -1630,6 +1655,7 @@ $('#jfile').addEventListener('change', e => handleJcrFiles([...e.target.files]))
 $('#bkFile').addEventListener('change', e => { if (e.target.files[0]) importBackup(e.target.files[0]); e.target.value = ''; });
 document.addEventListener('change', projectChange);
 document.addEventListener('input', e => { if (e.target.id === 'siq') { S.siq = e.target.value; const c = e.target.selectionStart; renderSI(); const n = $('#siq'); if (n) { n.focus(); n.setSelectionRange(c, c); } } });
+document.addEventListener('change', e => { const m = { sidl: 'sidl', sij: 'sij', sicat: 'sicat' }[e.target.id]; if (m) { S[m] = e.target.value; renderSI(); } });
 document.addEventListener('input', projectInput);
 for (const [d, fn] of [['#drop', fs => fs[0] && readDocx(fs[0])], ['#jdrop', fs => handleJcrFiles(fs)]]) {
   const el = $(d);
